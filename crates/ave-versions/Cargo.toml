@@ -1,0 +1,13 @@
+[package]
+name = "ave-versions"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ave-platform = { path = "../ave-platform" }
+serde.workspace = true
+serde_json.workspace = true
+reqwest.workspace = true
+thiserror.workspace = true
+tokio.workspace = true

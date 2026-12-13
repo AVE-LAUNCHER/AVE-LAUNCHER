@@ -1,0 +1,20 @@
+export global AveTheme {
+    in-out property <string> accent-mode: "silver";
+
+    out property <color> bg-root: #060608;
+    out property <color> bg-sidebar: #0a0a0d;
+    out property <color> bg-card: #111116ee;
+    out property <color> bg-card-hover: #1a1a22f5;
+    out property <color> bg-input: #0b0b0f;
+    out property <color> border-subtle: #27272f;
+    out property <color> border-accent: accent-mode == "blue" ? #3b82f6 : (accent-mode == "emerald" ? #10b981 : (accent-mode == "crimson" ? #f43f5e : #d4d4d8));
+    out property <color> accent-primary: accent-mode == "blue" ? #2563eb : (accent-mode == "emerald" ? #059669 : (accent-mode == "crimson" ? #e11d48 : #3f3f46));
+    out property <color> accent-bright: accent-mode == "blue" ? #3b82f6 : (accent-mode == "emerald" ? #10b981 : (accent-mode == "crimson" ? #f43f5e : #f4f4f5));
+    out property <color> accent-soft: accent-mode == "blue" ? #60a5fa : (accent-mode == "emerald" ? #34d399 : (accent-mode == "crimson" ? #fb7185 : #d4d4d8));
+    out property <color> text-primary: #fafafa;
+    out property <color> text-secondary: #a1a1aa;
+    out property <color> text-muted: #71717a;
+    out property <color> status-green: #22c55e;
+    out property <color> status-amber: #f59e0b;
+    out property <color> status-red: #ef4444;
+}

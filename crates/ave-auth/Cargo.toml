@@ -1,0 +1,18 @@
+[package]
+name = "ave-auth"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ave-platform = { path = "../ave-platform" }
+ave-security = { path = "../ave-security" }
+ave-storage = { path = "../ave-storage" }
+serde.workspace = true
+serde_json.workspace = true
+reqwest.workspace = true
+uuid.workspace = true
+chrono.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true

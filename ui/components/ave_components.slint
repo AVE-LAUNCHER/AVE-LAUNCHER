@@ -1,0 +1,317 @@
+import { AveTheme } from "../themes/ave_theme.slint";
+
+export component RailNavItem inherits Rectangle {
+    in property <string> icon-text: "•";
+    in property <string> label;
+    in property <bool> active: false;
+    callback clicked();
+
+    height: 44px;
+    border-radius: 10px;
+    background: active ? #222229 : (touch.has-hover ? #18181f : transparent);
+    border-width: active ? 1px : 0px;
+    border-color: AveTheme.border-accent;
+
+    touch := TouchArea {
+        clicked => { root.clicked(); }
+    }
+
+    if active : Rectangle {
+        x: 2px;
+        y: 10px;
+        width: 3px;
+        height: parent.height - 20px;
+        border-radius: 2px;
+        background: AveTheme.accent-soft;
+    }
+
+    VerticalLayout {
+        alignment: center;
+        spacing: 1px;
+        Text {
+            text: icon-text;
+            color: active ? #ffffff : AveTheme.accent-soft;
+            font-size: 16px;
+            horizontal-alignment: center;
+        }
+        Text {
+            text: label;
+            color: active ? #ffffff : AveTheme.text-secondary;
+            font-size: 9px;
+            font-weight: active ? 700 : 500;
+            horizontal-alignment: center;
+            overflow: elide;
+        }
+    }
+}
+
+export component NavItem inherits Rectangle {
+    in property <string> label;
+    in property <string> icon-text: "•";
+    in property <bool> active: false;
+    in property <bool> compact: false;
+    callback clicked();
+
+    height: compact ? 36px : 40px;
+    border-radius: 8px;
+    background: active ? #222229 : (touch.has-hover ? AveTheme.bg-card-hover : transparent);
+    border-width: active ? 1px : 0px;
+    border-color: AveTheme.border-accent;
+
+    touch := TouchArea {
+        clicked => { root.clicked(); }
+    }
+
+    if active && !compact : Rectangle {
+        x: 3px;
+        y: 8px;
+        width: 3px;
+        height: parent.height - 16px;
+        border-radius: 2px;
+        background: AveTheme.accent-soft;
+    }
+
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 10px;
+        alignment: start;
+
+        Text {
+            text: icon-text;
+            color: active ? #ffffff : AveTheme.accent-soft;
+            font-size: 14px;
+            vertical-alignment: center;
+        }
+
+        Text {
+            text: label;
+            color: active ? #ffffff : AveTheme.text-secondary;
+            font-size: 13px;
+            font-weight: active ? 700 : 500;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+}
+
+export component AvePrimaryButton inherits Rectangle {
+    in property <string> text;
+    in property <bool> enabled: true;
+    callback clicked();
+
+    height: 40px;
+    min-width: 100px;
+    preferred-width: max(120px, label-txt.preferred-width + 32px);
+    border-radius: 12px;
+    background: !enabled
+        ? #16161b99
+        : (touch.pressed
+            ? @linear-gradient(155deg, #d4d4d8cc 0%, #9ca3afbb 100%)
+            : (touch.has-hover
+                ? @linear-gradient(155deg, #fffffffa 0%, #e4e4e7e8 100%)
+                : @linear-gradient(155deg, #f4f4f5e8 0%, #d4d4d8cc 100%)));
+    border-width: 1px;
+    border-color: enabled ? #ffffffcc : #3f3f4655;
+    drop-shadow-blur: enabled ? 18px : 0px;
+    drop-shadow-color: enabled ? #ffffff2a : transparent;
+    clip: true;
+
+    if enabled : Rectangle {
+        x: 1px;
+        y: 1px;
+        width: parent.width - 2px;
+        height: parent.height * 0.45;
+        border-radius: 11px;
+        background: @linear-gradient(180deg, #ffffff66 0%, #ffffff00 100%);
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        clicked => { root.clicked(); }
+    }
+
+    label-txt := Text {
+        x: 10px;
+        width: parent.width - 20px;
+        text: root.text;
+        color: enabled ? #09090b : AveTheme.text-muted;
+        font-size: 13px;
+        font-weight: 800;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+}
+
+export component AveSecondaryButton inherits Rectangle {
+    in property <string> text;
+    callback clicked();
+
+    height: 36px;
+    min-width: 64px;
+    preferred-width: max(96px, label-txt.preferred-width + 28px);
+    border-radius: 12px;
+    background: touch.pressed
+        ? @linear-gradient(180deg, #1f1f27ee 0%, #121218ee 100%)
+        : (touch.has-hover
+            ? @linear-gradient(180deg, #2d2d37dd 0%, #191920cc 100%)
+            : @linear-gradient(180deg, #1b1b22bb 0%, #0f0f14aa 100%));
+    border-width: 1px;
+    border-color: touch.has-hover ? #ffffff66 : #ffffff26;
+    drop-shadow-blur: 10px;
+    drop-shadow-color: #00000044;
+    clip: true;
+
+    Rectangle {
+        x: 1px;
+        y: 1px;
+        width: parent.width - 2px;
+        height: parent.height * 0.42;
+        border-radius: 11px;
+        background: @linear-gradient(180deg, #ffffff18 0%, #ffffff00 100%);
+    }
+
+    touch := TouchArea {
+        clicked => { root.clicked(); }
+    }
+
+    label-txt := Text {
+        x: 10px;
+        width: parent.width - 20px;
+        text: root.text;
+        color: AveTheme.text-primary;
+        font-size: 12px;
+        font-weight: 600;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+}
+
+export component AveCard inherits Rectangle {
+    in property <string> title: "";
+    background: @linear-gradient(180deg, #14141acc 0%, #09090ddd 100%);
+    border-radius: 14px;
+    border-width: 1px;
+    border-color: #ffffff20;
+    drop-shadow-blur: 16px;
+    drop-shadow-color: #00000055;
+    clip: true;
+}
+
+export component AveFilterChip inherits Rectangle {
+    in property <string> text;
+    in property <bool> active: false;
+    callback clicked();
+
+    height: 30px;
+    min-width: 52px;
+    preferred-width: max(68px, label-txt.preferred-width + 22px);
+    border-radius: 8px;
+    background: active
+        ? @linear-gradient(135deg, #3f3f46ee 0%, #27272fee 100%)
+        : (touch.has-hover ? #22222acc : #121217aa);
+    border-width: 1px;
+    border-color: active ? #ffffffaa : #d4d4d838;
+    clip: true;
+
+    touch := TouchArea {
+        clicked => { root.clicked(); }
+    }
+
+    label-txt := Text {
+        x: 8px;
+        width: parent.width - 16px;
+        text: root.text;
+        color: active ? #ffffff : AveTheme.text-secondary;
+        font-size: 12px;
+        font-weight: active ? 700 : 500;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+}
+
+export component StatusPill inherits Rectangle {
+    in property <string> label;
+    in property <color> dot-color: AveTheme.status-green;
+
+    height: 36px;
+    border-radius: 8px;
+    background: AveTheme.bg-card;
+    border-width: 1px;
+    border-color: AveTheme.accent-primary;
+    clip: true;
+
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 8px;
+        alignment: start;
+
+        Rectangle {
+            width: 10px;
+            height: 10px;
+            border-radius: 5px;
+            background: dot-color;
+            y: (parent.height - self.height) / 2;
+        }
+
+        Text {
+            text: label;
+            color: AveTheme.text-primary;
+            font-size: 12px;
+            font-weight: 600;
+            vertical-alignment: center;
+            overflow: elide;
+            horizontal-stretch: 1;
+        }
+    }
+}
+
+export component AveToggleRow inherits Rectangle {
+    in property <string> label;
+    in-out property <bool> checked: false;
+
+    height: 34px;
+    background: transparent;
+
+    TouchArea {
+        clicked => { root.checked = !root.checked; }
+    }
+
+    HorizontalLayout {
+        spacing: 10px;
+        alignment: space-between;
+
+        Text {
+            text: root.label;
+            color: AveTheme.text-primary;
+            font-size: 12px;
+            font-weight: 500;
+            vertical-alignment: center;
+            overflow: elide;
+            horizontal-stretch: 1;
+        }
+
+        Rectangle {
+            width: 40px;
+            height: 22px;
+            border-radius: 11px;
+            y: (parent.height - self.height) / 2;
+            background: root.checked ? AveTheme.accent-primary : #2a2244;
+            border-width: 1px;
+            border-color: root.checked ? AveTheme.border-accent : AveTheme.border-subtle;
+
+            Rectangle {
+                width: 16px;
+                height: 16px;
+                border-radius: 8px;
+                x: root.checked ? 21px : 3px;
+                y: 3px;
+                background: #ffffff;
+            }
+        }
+    }
+}

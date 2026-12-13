@@ -1,0 +1,2108 @@
+import { AveTheme } from "themes/ave_theme.slint";
+import { NavItem, RailNavItem, AvePrimaryButton, AveSecondaryButton, AveCard, StatusPill, AveToggleRow, AveFilterChip } from "components/ave_components.slint";
+import { ScrollView, LineEdit } from "std-widgets.slint";
+
+export struct UiInstance {
+    id: string,
+    name: string,
+    mc-version: string,
+    loader: string,
+    ram-mb: int,
+    mod-count: int,
+}
+
+export struct UiAccount {
+    id: string,
+    username: string,
+    kind: string,
+    is-default: bool,
+}
+
+export struct UiModHit {
+    project-id: string,
+    title: string,
+    author: string,
+    description: string,
+    downloads: string,
+    icon: image,
+    has-icon: bool,
+}
+
+export struct UiCompatRow {
+    platform: string,
+    archs: string,
+    java-support: string,
+    bedrock-support: string,
+    credentials: string,
+}
+
+export struct UiVersionEntry {
+    id: string,
+    kind: string,
+    release-date: string,
+}
+
+export struct UiPartner {
+    name: string,
+    category: string,
+    badge: string,
+    tagline: string,
+    url: string,
+    server-ip: string,
+    logo: image,
+    has-logo: bool,
+    online-text: string,
+    is-online: bool,
+}
+
+export struct UiTeamMember {
+    name: string,
+    role: string,
+    bio: string,
+    url: string,
+}
+
+export struct UiNotification {
+    title: string,
+    message: string,
+    kind: string,
+    created-at: string,
+}
+
+export struct UiCapePreset {
+    id: string,
+    name: string,
+    path: string,
+    preview: image,
+}
+
+export component AveMainWindow inherits Window {
+    title: "AVE Launcher v1.1.8";
+    icon: @image-url("../assets/ave_logo.png");
+    preferred-width: 1180px;
+    preferred-height: 680px;
+    min-width: 320px;
+    min-height: 320px;
+    background: AveTheme.bg-root;
+
+    in-out property <string> active-page: "home";
+    in-out property <string> selected-edition: "java";
+    in-out property <string> content-tab: "mods";
+    in-out property <string> status-text: "No Running Tasks";
+    in-out property <string> system-ram-text: "2.9 / 3.6 GB";
+    in-out property <float> system-ram-ratio: 0.75;
+    in-out property <string> platform-label: "Linux x64";
+    in-out property <string> active-account-name: "Player";
+    in-out property <string> active-account-type: "Offline";
+    in-out property <string> selected-instance-id: "";
+    in-out property <string> selected-instance-name: "Vanilla";
+    in-out property <string> selected-instance-mc: "1.21.4";
+    in-out property <string> selected-instance-loader: "Vanilla";
+    in-out property <int> selected-instance-ram: 4096;
+    in-out property <string> edit-inst-name: "";
+    in-out property <string> edit-inst-mc: "1.21.4";
+    in-out property <string> edit-inst-loader: "Vanilla";
+    in-out property <string> edit-inst-java-path: "";
+    in-out property <string> edit-inst-mem-mode: "auto";
+    in-out property <string> edit-inst-min-ram: "1024";
+    in-out property <string> edit-inst-max-ram: "4096";
+    in-out property <string> edit-inst-prepend: "";
+    in-out property <string> edit-inst-jvm-args: "";
+    in-out property <string> edit-inst-env-vars: "";
+    in-out property <bool> edit-inst-shared-options: false;
+    in-out property <bool> edit-inst-shared-servers: false;
+    in-out property <string> edit-inst-pre-exec: "";
+    in-out property <string> edit-inst-mc-args: "";
+    in-out property <string> edit-inst-width: "1920";
+    in-out property <string> edit-inst-height: "1080";
+    in-out property <bool> edit-inst-fullscreen: false;
+    in-out property <bool> edit-inst-gamemode: true;
+    in-out property <string> edit-inst-profile: "Balanced";
+    in-out property <string> edit-inst-playtime: "0m";
+    in-out property <string> edit-inst-status: "";
+    in-out property <string> boost-profile: "Balanced";
+    in-out property <string> boost-summary: "Heap: 1024-4096 MB | Render: 10 chunks | FPS: 60";
+    in-out property <string> bedrock-status: "Unsupported on current OS";
+    in-out property <string> java-runtime-summary: "Auto-detected OpenJDK";
+    in-out property <string> console-log: "[AVE] Launcher initialized. Ready to launch.";
+    in-out property <string> crash-diagnosis: "No crashes recorded in this session.";
+    in-out property <string> auth-notice: "";
+    in-out property <string> ms-auth-code-input: "";
+    in-out property <string> skin-path-input: "";
+    in-out property <string> cape-path-input: "";
+    in-out property <string> skin-status: "Select a 64x64 skin PNG to apply it to your profile.";
+    in-out property <string> skin-anim-mode: "idle";
+    in-out property <bool> skin-auto-spin: false;
+    in-out property <bool> skin-slim-arms: false;
+    in-out property <bool> skin-show-layers: true;
+    in-out property <string> skin-aura-color: "purple";
+    in-out property <image> custom-skin-preview;
+    in-out property <bool> has-custom-skin: false;
+    in-out property <string> new-instance-name: "";
+    in-out property <string> new-instance-version: "26.4";
+    in-out property <string> new-instance-loader: "Fabric";
+    in-out property <string> version-search: "";
+    in-out property <bool> filter-releases: true;
+    in-out property <bool> filter-snapshots: false;
+    in-out property <string> new-offline-username: "";
+    in-out property <string> mod-search-query: "";
+    in-out property <string> mod-status: "Popular Modrinth projects";
+
+    in-out property <bool> is-launching: false;
+    in-out property <float> launch-progress: 0.0;
+    in-out property <string> launch-stage-text: "";
+    in-out property <bool> setting-close-on-launch: false;
+    in-out property <bool> setting-gamemode: true;
+    in-out property <bool> setting-low-resource: false;
+    in-out property <bool> setting-safe-renderer: false;
+    in-out property <bool> setting-discord-rpc: true;
+    in-out property <string> discord-rpc-status: "Discord: Auto-detecting...";
+    in-out property <string> discord-invite-url: "https://discord.gg/NmcSAGhGrB";
+    in-out property <string> mobile-control-style: "Dynamic Joystick";
+    in-out property <int> mobile-res-scale: 100;
+    in-out property <bool> boost-jvm-args: true;
+    in-out property <bool> boost-auto-ram: true;
+
+    in property <[UiInstance]> instances: [];
+    in property <[UiAccount]> accounts: [];
+    in property <[UiModHit]> mod-hits: [];
+    in property <[UiCompatRow]> compat-matrix: [];
+    in property <[UiVersionEntry]> available-versions: [];
+    in property <[UiPartner]> partners: [];
+    in property <[UiTeamMember]> team-members: [];
+    in property <[UiNotification]> notifications: [];
+    in property <[UiCapePreset]> default-capes: [];
+    in-out property <string> selected-cape-id: "";
+    in-out property <string> partners-status: "Synced from aveofficial.info/partners";
+    in-out property <string> latest-version-text: "v1.1.8 (Up to date)";
+    in-out property <string> update-download-url: "https://avemc.info";
+    in-out property <bool> show-notifications: false;
+    in-out property <bool> startup-loading: true;
+    in-out property <float> startup-progress: 0.15;
+    in-out property <string> startup-status: "Initializing AVE Engine...";
+
+    in-out property <string> srv-name: "AVE Local Server";
+    in-out property <string> srv-mc-version: "26.4";
+    in-out property <string> srv-port: "25565";
+    in-out property <string> srv-max-players: "10";
+    in-out property <string> srv-view-dist: "8";
+    in-out property <string> srv-ram-mb: "2048";
+    in-out property <bool> srv-online-mode: false;
+    in-out property <bool> srv-pvp: true;
+    in-out property <bool> srv-whitelist: false;
+    in-out property <bool> srv-running: false;
+    in-out property <string> srv-status: "Server stopped — ready to host on this PC";
+    in-out property <string> srv-lan-ip: "127.0.0.1:25565";
+    in-out property <string> srv-public-ip: "Detecting...";
+    in-out property <string> srv-console-log: "[AVE Server] Ready. Click ▶ Start Server to download & host on your PC.";
+    in-out property <string> srv-cmd-input: "";
+
+    property <bool> is-mobile: root.width < 720px;
+    property <bool> is-tablet: root.width >= 720px && root.width < 1040px;
+
+    callback play-java(string);
+    callback play-bedrock();
+    callback create-instance(string, string, string);
+    callback refresh-versions(string, bool, bool);
+    callback select-instance(string);
+    callback delete-instance(string);
+    callback save-instance-settings();
+    callback browse-instance-java();
+    callback duplicate-instance(string);
+    callback open-instance-folder(string);
+    callback export-instance(string);
+    callback create-offline-account(string);
+    callback start-microsoft-login();
+    callback complete-microsoft-login(string);
+    callback set-default-account(string);
+    callback search-mods(string, string);
+    callback install-mod(string, string);
+    callback select-boost-profile(string);
+    callback apply-boost-engine();
+    callback install-ave-fps-stack();
+    callback apply-skin(string);
+    callback apply-cape(string);
+    callback browse-skin-file();
+    callback browse-cape-file();
+    callback sync-microsoft-skin();
+    callback rotate-skin-yaw(float);
+    callback toggle-skin-spin();
+    callback open-game-dir();
+    callback save-settings();
+    callback analyze-sample-crash();
+    callback refresh-partners();
+    callback refresh-team();
+    callback refresh-updates();
+    callback open-external-url(string);
+    callback join-partner-server(string);
+    callback start-pc-server();
+    callback stop-pc-server();
+    callback send-server-command(string);
+    callback open-server-folder();
+    callback copy-server-ip(string);
+    callback create-desktop-shortcut(string);
+
+    VerticalLayout {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 100%;
+
+        Rectangle {
+            height: 44px;
+            background: #09090c;
+            border-width: 1px;
+            border-color: AveTheme.border-subtle;
+
+            HorizontalLayout {
+                padding-left: 14px;
+                padding-right: 14px;
+                spacing: 16px;
+                alignment: space-between;
+
+                HorizontalLayout {
+                    spacing: 8px;
+                    Image {
+                        source: @image-url("../assets/ave_logo.png");
+                        width: 28px;
+                        height: 28px;
+                        image-fit: contain;
+                        y: (parent.height - self.height) / 2;
+                    }
+                    Text {
+                        text: "AVE LAUNCHER";
+                        color: AveTheme.text-primary;
+                        font-size: 13px;
+                        font-weight: 800;
+                        vertical-alignment: center;
+                    }
+                }
+
+                if !root.is-mobile : HorizontalLayout {
+                    spacing: 10px;
+                    Text { text: "RAM"; color: AveTheme.text-muted; font-size: 11px; font-weight: 700; vertical-alignment: center; }
+                    Rectangle {
+                        width: 170px;
+                        height: 18px;
+                        y: (parent.height - self.height) / 2;
+                        border-radius: 5px;
+                        background: #111116;
+                        border-width: 1px;
+                        border-color: AveTheme.border-subtle;
+                        clip: true;
+
+                        Rectangle {
+                            x: 0px;
+                            y: 0px;
+                            height: 100%;
+                            width: parent.width * Math.clamp(root.system-ram-ratio, 0.05, 1.0);
+                            background: #3f3f46;
+                        }
+                        Text {
+                            text: root.system-ram-text;
+                            color: AveTheme.text-primary;
+                            font-size: 10px;
+                            font-weight: 700;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+
+                HorizontalLayout {
+                    spacing: 10px;
+                    Text {
+                        text: root.status-text;
+                        color: root.is-launching ? AveTheme.status-amber : AveTheme.text-secondary;
+                        font-size: 11px;
+                        vertical-alignment: center;
+                        max-width: 240px;
+                        overflow: elide;
+                    }
+                    Rectangle {
+                        height: 28px;
+                        width: 86px;
+                        y: (parent.height - self.height) / 2;
+                        border-radius: 7px;
+                        background: #1c1c22;
+                        border-width: 1px;
+                        border-color: AveTheme.border-accent;
+                        TouchArea { clicked => { root.open-external-url(root.discord-invite-url); } }
+                        Text {
+                            text: "💬 Discord";
+                            color: AveTheme.accent-soft;
+                            font-size: 11px;
+                            font-weight: 800;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
+                    Rectangle {
+                        height: 28px;
+                        width: 44px;
+                        y: (parent.height - self.height) / 2;
+                        border-radius: 7px;
+                        background: root.show-notifications ? #27272f : #121217;
+                        border-width: 1px;
+                        border-color: root.show-notifications ? AveTheme.border-accent : AveTheme.border-subtle;
+                        TouchArea { clicked => { root.show-notifications = !root.show-notifications; } }
+                        Text {
+                            text: "🔔";
+                            color: AveTheme.text-primary;
+                            font-size: 13px;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        if root.notifications.length > 0 : Rectangle {
+                            x: parent.width - 12px;
+                            y: 4px;
+                            width: 8px;
+                            height: 8px;
+                            border-radius: 4px;
+                            background: AveTheme.accent-bright;
+                        }
+                    }
+                    Rectangle {
+                        height: 28px;
+                        width: 110px;
+                        y: (parent.height - self.height) / 2;
+                        border-radius: 7px;
+                        background: #121217;
+                        border-width: 1px;
+                        border-color: AveTheme.border-subtle;
+                        TouchArea { clicked => { root.active-page = "accounts"; } }
+                        Text {
+                            text: "👤 " + root.active-account-name;
+                            color: AveTheme.text-primary;
+                            font-size: 11px;
+                            font-weight: 700;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                    }
+                }
+            }
+        }
+
+        HorizontalLayout {
+            vertical-stretch: 1;
+
+            if !root.is-mobile : Rectangle {
+                width: 72px;
+                background: #09090c;
+                border-width: 1px;
+                border-color: AveTheme.border-subtle;
+
+                ScrollView {
+                    width: 100%;
+                    height: 100%;
+                    horizontal-scrollbar-policy: always-off;
+                    vertical-scrollbar-policy: as-needed;
+
+                    VerticalLayout {
+                        width: parent.visible-width;
+                        padding: 6px;
+                        spacing: 4px;
+                        alignment: start;
+
+                        RailNavItem { label: "Home"; icon-text: "🏠"; active: active-page == "home"; clicked => { active-page = "home"; } }
+                        RailNavItem { label: "Instances"; icon-text: "📦"; active: active-page == "instances"; clicked => { active-page = "instances"; } }
+                        RailNavItem { label: "Bedrock"; icon-text: "🎮"; active: active-page == "bedrock"; clicked => { active-page = "bedrock"; } }
+                        RailNavItem { label: "Mods"; icon-text: "🧩"; active: active-page == "mods"; clicked => { active-page = "mods"; } }
+                        RailNavItem { label: "Partners"; icon-text: "🤝"; active: active-page == "partners"; clicked => { active-page = "partners"; } }
+                        RailNavItem { label: "Server"; icon-text: "🌐"; active: active-page == "server"; clicked => { active-page = "server"; } }
+                        RailNavItem { label: "Skins"; icon-text: "👕"; active: active-page == "skins"; clicked => { active-page = "skins"; } }
+                        RailNavItem { label: "Boost"; icon-text: "⚡"; active: active-page == "boost"; clicked => { active-page = "boost"; } }
+                        RailNavItem { label: "Settings"; icon-text: "🔧"; active: active-page == "settings"; clicked => { active-page = "settings"; } }
+
+                        Rectangle { height: 1px; background: AveTheme.border-subtle; }
+
+                        for inst in root.instances : Rectangle {
+                            height: 38px;
+                            border-radius: 9px;
+                            background: inst.id == root.selected-instance-id ? #272730 : #111116;
+                            border-width: inst.id == root.selected-instance-id ? 2px : 1px;
+                            border-color: inst.id == root.selected-instance-id ? AveTheme.border-accent : AveTheme.border-subtle;
+                            TouchArea {
+                                clicked => {
+                                    root.select-instance(inst.id);
+                                    root.selected-edition = "java";
+                                    root.active-page = "home";
+                                }
+                            }
+                            Image {
+                                source: @image-url("../assets/grass_icon.png");
+                                width: 22px;
+                                height: 22px;
+                                x: (parent.width - self.width) / 2;
+                                y: (parent.height - self.height) / 2;
+                                image-fit: contain;
+                            }
+                        }
+
+                        Rectangle {
+                            height: 32px;
+                            border-radius: 16px;
+                            background: #121217;
+                            border-width: 1px;
+                            border-color: AveTheme.border-subtle;
+                            TouchArea { clicked => { active-page = "instances"; } }
+                            Text { text: "+"; color: AveTheme.text-primary; font-size: 16px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                horizontal-stretch: 1;
+                vertical-stretch: 1;
+                clip: true;
+                background: #060608;
+
+                Image {
+                    source: @image-url("../assets/home_backdrop.png");
+                    width: 100%;
+                    height: 100%;
+                    opacity: 0.16;
+                    image-fit: cover;
+                }
+                Rectangle {
+                    width: 100%;
+                    height: 100%;
+                    background: @linear-gradient(180deg, #06060866 0%, #060608cc 100%);
+                }
+
+                sv := ScrollView {
+                    width: 100%;
+                    height: 100%;
+                    content-width: self.visible-width;
+
+                VerticalLayout {
+                    width: sv.visible-width;
+                    padding: root.is-mobile ? 12px : 18px;
+                    spacing: 14px;
+                    alignment: start;
+
+                    if active-page == "home" : HorizontalLayout {
+                        width: 100%;
+                        min-height: max(320px, sv.visible-height - (root.is-mobile ? 24px : 36px));
+                        spacing: 14px;
+                        alignment: stretch;
+
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            vertical-stretch: 1;
+                            spacing: 14px;
+
+                            Rectangle {
+                                vertical-stretch: 1;
+                                min-height: 280px;
+                                border-radius: 14px;
+                                background: @linear-gradient(135deg, #0c0c10 0%, #16161d 55%, #060608 100%);
+                                border-width: 1px;
+                                border-color: #d4d4d855;
+                                drop-shadow-blur: 24px;
+                                drop-shadow-color: #ffffff18;
+                                clip: true;
+
+                                Image {
+                                    source: @image-url("../assets/home_backdrop.png");
+                                    width: 112%;
+                                    height: 112%;
+                                    x: parent.width * (-0.06 * (1 + Math.sin(animation-tick() / 1s * 12deg)));
+                                    y: parent.height * (-0.06 * (1 + Math.cos(animation-tick() / 1s * 12deg)));
+                                    opacity: 0.42;
+                                    image-fit: cover;
+                                }
+                                Rectangle {
+                                    width: 100%;
+                                    height: 100%;
+                                    background: @linear-gradient(180deg, #08080b55 0%, #08080b99 65%, #060608e0 100%);
+                                }
+
+                                VerticalLayout {
+                                    width: 100%;
+                                    height: 100%;
+                                    padding: 18px;
+                                    spacing: 10px;
+
+                                    HorizontalLayout {
+                                        alignment: space-between;
+                                        HorizontalLayout {
+                                            spacing: 8px;
+                                            AveFilterChip {
+                                                text: root.selected-edition == "java" ? "☕ Java Edition" : "🎮 Bedrock Edition";
+                                                active: true;
+                                                clicked => { root.selected-edition = root.selected-edition == "java" ? "bedrock" : "java"; }
+                                            }
+                                            if root.selected-edition == "java" : AveFilterChip {
+                                                text: root.selected-instance-ram + " MB";
+                                                active: false;
+                                                clicked => { root.select-instance(root.selected-instance-id); root.active-page = "instance-edit"; }
+                                            }
+                                        }
+                                        HorizontalLayout {
+                                            spacing: 8px;
+                                            AveSecondaryButton { text: "📂"; width: 38px; height: 34px; clicked => { root.open-game-dir(); } }
+                                            AveSecondaryButton {
+                                                text: "Edit";
+                                                width: 38px;
+                                                height: 34px;
+                                                clicked => {
+                                                    root.select-instance(root.selected-instance-id);
+                                                    root.active-page = "instance-edit";
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    Rectangle { vertical-stretch: 1; }
+
+                                    VerticalLayout {
+                                        spacing: 10px;
+                                        alignment: center;
+
+                                        Text {
+                                            text: root.selected-edition == "java" ? root.selected-instance-name : "Minecraft: Bedrock Edition";
+                                            color: #ffffff;
+                                            font-size: 32px;
+                                            font-weight: 900;
+                                            horizontal-alignment: center;
+                                        }
+
+                                        HorizontalLayout {
+                                            alignment: center;
+                                            Rectangle {
+                                                height: 24px;
+                                                width: 196px;
+                                                border-radius: 12px;
+                                                background: #111116e6;
+                                                border-width: 1px;
+                                                border-color: AveTheme.border-accent;
+                                                Text {
+                                                    text: root.selected-edition == "java"
+                                                        ? (root.selected-instance-mc + "  •  " + root.selected-instance-loader)
+                                                        : "🎮 Official Platform Integration";
+                                                    color: AveTheme.accent-soft;
+                                                    font-size: 11px;
+                                                    font-weight: 700;
+                                                    horizontal-alignment: center;
+                                                    vertical-alignment: center;
+                                                }
+                                            }
+                                        }
+
+                                        HorizontalLayout {
+                                            alignment: center;
+                                            AvePrimaryButton {
+                                                text: root.is-launching
+                                                    ? "LAUNCHING..."
+                                                    : (root.selected-edition == "java"
+                                                        ? ("Play " + root.selected-instance-name)
+                                                        : "Play Bedrock");
+                                                width: 248px;
+                                                height: 52px;
+                                                enabled: !root.is-launching;
+                                                clicked => {
+                                                    if root.selected-edition == "java" {
+                                                        root.play-java(root.selected-instance-id);
+                                                    } else {
+                                                        root.play-bedrock();
+                                                    }
+                                                }
+                                            }
+                                        }
+
+                                        HorizontalLayout {
+                                            alignment: center;
+                                            AveSecondaryButton {
+                                                text: "+ Add Instance";
+                                                width: 130px;
+                                                height: 30px;
+                                                clicked => { root.active-page = "instances"; }
+                                            }
+                                        }
+                                    }
+
+                                    Rectangle { vertical-stretch: 1; }
+                                }
+                            }
+
+                            AveCard {
+                                height: 156px;
+                                VerticalLayout {
+                                    padding: 14px;
+                                    spacing: 10px;
+                                    HorizontalLayout {
+                                        alignment: space-between;
+                                        VerticalLayout {
+                                            spacing: 3px;
+                                            Text { text: "PARTNERS & SERVERS"; color: AveTheme.text-primary; font-size: 13px; font-weight: 900; }
+                                            Rectangle { width: 58px; height: 2px; border-radius: 1px; background: AveTheme.accent-bright; }
+                                        }
+                                        AveSecondaryButton { text: "All Partners"; height: 28px; clicked => { root.active-page = "partners"; } }
+                                    }
+
+                                    HorizontalLayout {
+                                        spacing: 10px;
+                                        for p[idx] in root.partners : Rectangle {
+                                            visible: idx < 3;
+                                            horizontal-stretch: 1;
+                                            height: 86px;
+                                            border-radius: 10px;
+                                            background: @linear-gradient(135deg, #17102c 0%, #0f0a1d 100%);
+                                            border-width: 1px;
+                                            border-color: AveTheme.border-subtle;
+                                            TouchArea {
+                                                clicked => {
+                                                    if p.server-ip != "" {
+                                                        root.join-partner-server(p.server-ip);
+                                                    } else {
+                                                        root.open-external-url(p.url);
+                                                    }
+                                                }
+                                            }
+                                            Rectangle {
+                                                width: 100%;
+                                                height: 100%;
+                                                background: @radial-gradient(circle, p.is-online ? #22c55e18 : #7b4dff1a 0%, #0b0b0f00 75%);
+                                            }
+                                            HorizontalLayout {
+                                                padding: 12px;
+                                                spacing: 12px;
+                                                Rectangle {
+                                                    width: 44px;
+                                                    height: 44px;
+                                                    border-radius: 10px;
+                                                    background: #0d081a;
+                                                    border-width: 1px;
+                                                    border-color: AveTheme.border-subtle;
+                                                    clip: true;
+                                                    y: (parent.height - self.height) / 2;
+                                                    Image {
+                                                        source: p.has-logo ? p.logo : @image-url("../assets/ave_logo.png");
+                                                        width: 100%;
+                                                        height: 100%;
+                                                        image-fit: cover;
+                                                    }
+                                                }
+                                                VerticalLayout {
+                                                    horizontal-stretch: 1;
+                                                    spacing: 3px;
+                                                    alignment: center;
+                                                    HorizontalLayout {
+                                                        spacing: 6px;
+                                                        Text { text: p.name; color: #ffffff; font-size: 14px; font-weight: 800; horizontal-stretch: 1; overflow: elide; }
+                                                        Text { text: p.badge; color: AveTheme.accent-soft; font-size: 10px; font-weight: 800; vertical-alignment: center; }
+                                                    }
+                                                    HorizontalLayout {
+                                                        spacing: 6px;
+                                                        Rectangle {
+                                                            width: 7px;
+                                                            height: 7px;
+                                                            border-radius: 3.5px;
+                                                            y: (parent.height - self.height) / 2;
+                                                            background: p.is-online ? #22c55e : (p.server-ip != "" ? #ef4444 : AveTheme.accent-soft);
+                                                        }
+                                                        Text {
+                                                            text: p.online-text != "" ? p.online-text : p.tagline;
+                                                            color: AveTheme.text-secondary;
+                                                            font-size: 11px;
+                                                            font-weight: 600;
+                                                            overflow: elide;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        VerticalLayout {
+                            width: 276px;
+                            vertical-stretch: 1;
+                            spacing: 14px;
+
+                            AveCard {
+                                vertical-stretch: 1;
+                                VerticalLayout {
+                                    padding: 14px;
+                                    spacing: 8px;
+
+                                    HorizontalLayout {
+                                        alignment: space-between;
+                                        VerticalLayout {
+                                            spacing: 3px;
+                                            Text { text: "PLAYER & 3D SKIN"; color: AveTheme.text-primary; font-size: 12px; font-weight: 900; }
+                                            Rectangle { width: 48px; height: 2px; border-radius: 1px; background: AveTheme.accent-bright; }
+                                        }
+                                        Text { text: root.active-account-name + " • " + root.active-account-type; color: AveTheme.accent-soft; font-size: 11px; font-weight: 700; vertical-alignment: center; overflow: elide; }
+                                    }
+
+                                    Rectangle {
+                                        vertical-stretch: 1;
+                                        min-height: 130px;
+                                        border-radius: 10px;
+                                        background: #0b0b0f;
+                                        border-width: 1px;
+                                        border-color: AveTheme.border-subtle;
+                                        TouchArea { clicked => { root.active-page = "skins"; } }
+                                        Image {
+                                            source: root.has-custom-skin ? root.custom-skin-preview : @image-url("../assets/skin_3d_preview.png");
+                                            width: 148px;
+                                            height: 184px;
+                                            x: (parent.width - self.width) / 2;
+                                            y: (parent.height - self.height) / 2;
+                                            image-fit: contain;
+                                        }
+                                    }
+
+                                    HorizontalLayout {
+                                        alignment: center;
+                                        spacing: 6px;
+                                        AveFilterChip { text: "Idle"; width: 54px; active: root.skin-anim-mode == "idle"; clicked => { root.skin-anim-mode = "idle"; } }
+                                        AveFilterChip { text: "Walk"; width: 54px; active: root.skin-anim-mode == "walk"; clicked => { root.skin-anim-mode = "walk"; } }
+                                        AveFilterChip { text: "Run"; width: 50px; active: root.skin-anim-mode == "run"; clicked => { root.skin-anim-mode = "run"; } }
+                                        AveSecondaryButton { text: "Skins"; width: 68px; height: 30px; clicked => { root.active-page = "skins"; } }
+                                    }
+                                }
+                            }
+
+                            AveCard {
+                                height: 156px;
+                                VerticalLayout {
+                                    padding: 14px;
+                                    spacing: 8px;
+                                    HorizontalLayout {
+                                        alignment: space-between;
+                                        VerticalLayout {
+                                            spacing: 3px;
+                                            Text { text: "AVE BOOST & NEWS"; color: AveTheme.text-primary; font-size: 12px; font-weight: 900; }
+                                            Rectangle { width: 48px; height: 2px; border-radius: 1px; background: AveTheme.accent-bright; }
+                                        }
+                                        AveSecondaryButton { text: "⚡ Boost"; height: 26px; clicked => { root.active-page = "boost"; } }
+                                    }
+                                    AveToggleRow { label: "Max FPS Rust Optimizer"; checked <=> root.boost-jvm-args; }
+                                    Text {
+                                        text: "Latest: " + root.latest-version-text + " • " + root.boost-profile;
+                                        color: AveTheme.text-secondary;
+                                        font-size: 11px;
+                                        overflow: elide;
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if active-page == "partners" : VerticalLayout {
+                        spacing: 14px;
+                        AveCard {
+                            VerticalLayout {
+                                padding: 16px;
+                                spacing: 10px;
+                                HorizontalLayout {
+                                    spacing: 10px;
+                                    VerticalLayout {
+                                        horizontal-stretch: 1;
+                                        spacing: 2px;
+                                        Text { text: "🤝 AVE Official Partners"; color: AveTheme.text-primary; font-size: 18px; font-weight: 800; }
+                                        Text { text: root.partners-status; color: AveTheme.accent-soft; font-size: 12px; }
+                                    }
+                                    AveSecondaryButton { text: "🌐 Open Partners Site"; height: 34px; clicked => { root.open-external-url("https://aveofficial.info/partners"); } }
+                                    AvePrimaryButton { text: "↻ Refresh"; height: 34px; clicked => { root.refresh-partners(); } }
+                                }
+                            }
+                        }
+                        for p in root.partners : AveCard {
+                            VerticalLayout {
+                                padding: 16px;
+                                spacing: 6px;
+                                HorizontalLayout {
+                                    spacing: 12px;
+                                    Rectangle {
+                                        width: 52px;
+                                        height: 52px;
+                                        border-radius: 10px;
+                                        background: #0d081a;
+                                        border-width: 1px;
+                                        border-color: AveTheme.border-subtle;
+                                        clip: true;
+                                        y: (parent.height - self.height) / 2;
+                                        Image {
+                                            source: p.has-logo ? p.logo : @image-url("../assets/ave_logo.png");
+                                            width: 100%;
+                                            height: 100%;
+                                            image-fit: cover;
+                                        }
+                                    }
+                                    VerticalLayout {
+                                        horizontal-stretch: 1;
+                                        spacing: 4px;
+                                        HorizontalLayout {
+                                            alignment: start;
+                                            spacing: 8px;
+                                            Text { text: p.name; color: AveTheme.text-primary; font-size: 16px; font-weight: 800; vertical-alignment: center; }
+                                            Rectangle {
+                                                height: 20px; width: 80px; border-radius: 5px; background: #2b1a52;
+                                                Text { text: p.badge; color: AveTheme.accent-soft; font-size: 10px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+                                            }
+                                            if p.online-text != "" : Rectangle {
+                                                height: 20px;
+                                                min-width: 88px;
+                                                border-radius: 10px;
+                                                background: p.is-online ? #112d21 : #241d36;
+                                                border-width: 1px;
+                                                border-color: p.is-online ? #22c55e : #64748b;
+                                                HorizontalLayout {
+                                                    padding-left: 8px;
+                                                    padding-right: 8px;
+                                                    Text {
+                                                        text: (p.is-online ? "● " : "○ ") + p.online-text;
+                                                        color: p.is-online ? #86efac : #cbd5e1;
+                                                        font-size: 10px;
+                                                        font-weight: 800;
+                                                        vertical-alignment: center;
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        Text { text: p.category + " — " + p.tagline; color: AveTheme.text-secondary; font-size: 12px; wrap: word-wrap; }
+                                        if p.server-ip != "" : Text { text: "MC Server: " + p.server-ip + " (auto-added to Multiplayer)"; color: AveTheme.accent-soft; font-size: 11px; font-weight: 700; }
+                                    }
+                                    if p.server-ip != "" : AvePrimaryButton { text: "Join Server"; height: 36px; clicked => { root.join-partner-server(p.server-ip); } }
+                                    if p.url != "" : AveSecondaryButton { text: "Visit"; height: 36px; clicked => { root.open-external-url(p.url); } }
+                                }
+                            }
+                        }
+                    }
+
+                    if active-page == "server" : VerticalLayout {
+                        vertical-stretch: 1;
+                        spacing: 14px;
+
+                        AveCard {
+                            VerticalLayout {
+                                padding: 16px;
+                                spacing: 10px;
+                                HorizontalLayout {
+                                    spacing: 10px;
+                                    VerticalLayout {
+                                        horizontal-stretch: 1;
+                                        spacing: 2px;
+                                        Text { text: "🌐 Host Minecraft Server on This PC"; color: AveTheme.text-primary; font-size: 18px; font-weight: 800; }
+                                        Text { text: root.srv-status; color: root.srv-running ? AveTheme.status-green : AveTheme.accent-soft; font-size: 12px; }
+                                    }
+                                    AveSecondaryButton { text: "📂 Folder"; height: 36px; clicked => { root.open-server-folder(); } }
+                                    if !root.srv-running : AvePrimaryButton { text: "Start Server"; height: 36px; clicked => { root.start-pc-server(); } }
+                                    if root.srv-running : AveSecondaryButton { text: "Stop Server"; height: 36px; clicked => { root.stop-pc-server(); } }
+                                }
+                                HorizontalLayout {
+                                    alignment: start;
+                                    spacing: 8px;
+                                    AveFilterChip { text: "LAN: " + root.srv-lan-ip + " (Copy)"; clicked => { root.copy-server-ip(root.srv-lan-ip); } }
+                                    AveFilterChip { text: "Internet/VPN: " + root.srv-public-ip + " (Copy)"; clicked => { root.copy-server-ip(root.srv-public-ip); } }
+                                }
+                            }
+                        }
+
+                        AveCard {
+                            VerticalLayout {
+                                padding: 16px;
+                                spacing: 10px;
+                                Text { text: "Optimized Server Settings (AVE Rust G1GC + View Distance Tuning)"; color: AveTheme.text-primary; font-size: 15px; font-weight: 800; }
+                                HorizontalLayout {
+                                    spacing: 10px;
+                                    VerticalLayout {
+                                        horizontal-stretch: 1;
+                                        spacing: 4px;
+                                        Text { text: "Server Name / MOTD"; color: AveTheme.text-secondary; font-size: 11px; font-weight: 700; }
+                                        LineEdit { text <=> root.srv-name; height: 34px; }
+                                    }
+                                    VerticalLayout {
+                                        width: 130px;
+                                        spacing: 4px;
+                                        Text { text: "MC Version"; color: AveTheme.text-secondary; font-size: 11px; font-weight: 700; }
+                                        LineEdit { text <=> root.srv-mc-version; height: 34px; }
+                                    }
+                                    VerticalLayout {
+                                        width: 90px;
+                                        spacing: 4px;
+                                        Text { text: "Port"; color: AveTheme.text-secondary; font-size: 11px; font-weight: 700; }
+                                        LineEdit { text <=> root.srv-port; height: 34px; }
+                                    }
+                                    VerticalLayout {
+                                        width: 90px;
+                                        spacing: 4px;
+                                        Text { text: "Max Players"; color: AveTheme.text-secondary; font-size: 11px; font-weight: 700; }
+                                        LineEdit { text <=> root.srv-max-players; height: 34px; }
+                                    }
+                                    VerticalLayout {
+                                        width: 90px;
+                                        spacing: 4px;
+                                        Text { text: "View Dist"; color: AveTheme.text-secondary; font-size: 11px; font-weight: 700; }
+                                        LineEdit { text <=> root.srv-view-dist; height: 34px; }
+                                    }
+                                }
+                                HorizontalLayout {
+                                    alignment: start;
+                                    spacing: 8px;
+                                    Text { text: "Server RAM:"; color: AveTheme.text-secondary; font-size: 12px; vertical-alignment: center; }
+                                    AveFilterChip { text: "1 GB"; active: root.srv-ram-mb == "1024"; clicked => { root.srv-ram-mb = "1024"; } }
+                                    AveFilterChip { text: "2 GB"; active: root.srv-ram-mb == "2048"; clicked => { root.srv-ram-mb = "2048"; } }
+                                    AveFilterChip { text: "4 GB"; active: root.srv-ram-mb == "4096"; clicked => { root.srv-ram-mb = "4096"; } }
+                                    AveFilterChip { text: "6 GB"; active: root.srv-ram-mb == "6144"; clicked => { root.srv-ram-mb = "6144"; } }
+                                    AveFilterChip { text: root.srv-online-mode ? "Online Mode: ON" : "Online Mode: OFF (Offline+Friends)"; active: root.srv-online-mode; clicked => { root.srv-online-mode = !root.srv-online-mode; } }
+                                    AveFilterChip { text: root.srv-pvp ? "PVP: ON" : "PVP: OFF"; active: root.srv-pvp; clicked => { root.srv-pvp = !root.srv-pvp; } }
+                                }
+                            }
+                        }
+
+                        AveCard {
+                            vertical-stretch: 1;
+                            VerticalLayout {
+                                padding: 16px;
+                                spacing: 8px;
+                                Text { text: "Live Server Console & Commands"; color: AveTheme.text-primary; font-size: 14px; font-weight: 800; }
+                                Rectangle {
+                                    vertical-stretch: 1;
+                                    min-height: 140px;
+                                    border-radius: 8px;
+                                    background: #090710;
+                                    border-width: 1px;
+                                    border-color: AveTheme.border-subtle;
+                                    ScrollView {
+                                        VerticalLayout {
+                                            padding: 10px;
+                                            Text { text: root.srv-console-log; color: AveTheme.text-secondary; font-size: 11px; wrap: word-wrap; }
+                                        }
+                                    }
+                                }
+                                HorizontalLayout {
+                                    spacing: 8px;
+                                    LineEdit {
+                                        placeholder-text: "Enter server command (e.g. op akm, say hello, save-all)...";
+                                        text <=> root.srv-cmd-input;
+                                        horizontal-stretch: 1;
+                                        height: 36px;
+                                        accepted => {
+                                            root.send-server-command(root.srv-cmd-input);
+                                            root.srv-cmd-input = "";
+                                        }
+                                    }
+                                    AvePrimaryButton {
+                                        text: "Send";
+                                        height: 36px;
+                                        clicked => {
+                                            root.send-server-command(root.srv-cmd-input);
+                                            root.srv-cmd-input = "";
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if active-page == "instances" : HorizontalLayout {
+                        vertical-stretch: 1;
+                        spacing: 14px;
+                        alignment: stretch;
+
+                        AveCard {
+                            horizontal-stretch: 1;
+                            VerticalLayout {
+                                padding: 14px;
+                                spacing: 8px;
+                                alignment: start;
+                                Text { text: "Installed Instances"; color: AveTheme.text-primary; font-size: 16px; font-weight: 800; }
+                                for inst in root.instances : Rectangle {
+                                    height: 58px;
+                                    border-radius: 8px;
+                                    background: inst.id == root.selected-instance-id ? AveTheme.bg-card-hover : AveTheme.bg-input;
+                                    border-width: 1px;
+                                    border-color: inst.id == root.selected-instance-id ? AveTheme.border-accent : AveTheme.border-subtle;
+                                    TouchArea { clicked => { root.select-instance(inst.id); } }
+                                    HorizontalLayout {
+                                        padding-left: 10px;
+                                        padding-right: 10px;
+                                        spacing: 8px;
+                                        VerticalLayout {
+                                            horizontal-stretch: 1;
+                                            alignment: center;
+                                            Text { text: inst.name; color: AveTheme.text-primary; font-size: 14px; font-weight: 700; overflow: elide; }
+                                            Text { text: inst.mc-version + " • " + inst.loader + " • " + inst.ram-mb + " MB"; color: AveTheme.text-secondary; font-size: 11px; overflow: elide; }
+                                        }
+                                        AveSecondaryButton { text: "Edit"; width: 64px; height: 32px; y: (parent.height - self.height) / 2; clicked => { root.select-instance(inst.id); root.active-page = "instance-edit"; } }
+                                        AveSecondaryButton { text: "Delete"; width: 64px; height: 32px; y: (parent.height - self.height) / 2; clicked => { root.delete-instance(inst.id); } }
+                                        AvePrimaryButton { text: "Play"; width: 78px; height: 32px; enabled: !root.is-launching; y: (parent.height - self.height) / 2; clicked => { root.play-java(inst.id); } }
+                                    }
+                                }
+                            }
+                        }
+
+                        AveCard {
+                            horizontal-stretch: 1;
+                            VerticalLayout {
+                                padding: 14px;
+                                spacing: 10px;
+                                alignment: start;
+                                Text { text: "Create New Instance"; color: AveTheme.text-primary; font-size: 16px; font-weight: 800; }
+                                HorizontalLayout {
+                                    spacing: 8px;
+                                    LineEdit { placeholder-text: "Instance name..."; text <=> root.new-instance-name; horizontal-stretch: 1; height: 36px; }
+                                    AvePrimaryButton {
+                                        text: "+ Create";
+                                        width: 96px;
+                                        height: 36px;
+                                        clicked => {
+                                            root.create-instance(root.new-instance-name, root.new-instance-version, root.new-instance-loader);
+                                            root.new-instance-name = "";
+                                        }
+                                    }
+                                }
+                                Text { text: "Selected: " + root.new-instance-version + " (" + root.new-instance-loader + ")"; color: AveTheme.accent-soft; font-size: 12px; font-weight: 700; }
+                                HorizontalLayout {
+                                    spacing: 5px;
+                                    AveFilterChip { text: "Vanilla"; min-width: 52px; horizontal-stretch: 1; active: root.new-instance-loader == "Vanilla"; clicked => { root.new-instance-loader = "Vanilla"; } }
+                                    AveFilterChip { text: "Fabric"; min-width: 52px; horizontal-stretch: 1; active: root.new-instance-loader == "Fabric"; clicked => { root.new-instance-loader = "Fabric"; } }
+                                    AveFilterChip { text: "NeoForge"; min-width: 64px; horizontal-stretch: 1; active: root.new-instance-loader == "NeoForge"; clicked => { root.new-instance-loader = "NeoForge"; } }
+                                    AveFilterChip { text: "Forge"; min-width: 50px; horizontal-stretch: 1; active: root.new-instance-loader == "Forge"; clicked => { root.new-instance-loader = "Forge"; } }
+                                    AveFilterChip { text: "OptiFine"; min-width: 60px; horizontal-stretch: 1; active: root.new-instance-loader == "OptiFine"; clicked => { root.new-instance-loader = "OptiFine"; } }
+                                }
+                                HorizontalLayout {
+                                    spacing: 6px;
+                                    LineEdit {
+                                        placeholder-text: "Search version...";
+                                        text <=> root.version-search;
+                                        horizontal-stretch: 1;
+                                        height: 32px;
+                                        edited(txt) => { root.refresh-versions(txt, root.filter-releases, root.filter-snapshots); }
+                                    }
+                                    AveSecondaryButton {
+                                        text: root.filter-snapshots ? "Snapshots" : "Releases";
+                                        width: 90px;
+                                        height: 32px;
+                                        clicked => {
+                                            root.filter-snapshots = !root.filter-snapshots;
+                                            root.refresh-versions(root.version-search, root.filter-releases, root.filter-snapshots);
+                                        }
+                                    }
+                                }
+                                ScrollView {
+                                    height: 260px;
+                                    VerticalLayout {
+                                        width: parent.visible-width;
+                                        spacing: 4px;
+                                        for ver in root.available-versions : Rectangle {
+                                            height: 32px;
+                                            border-radius: 6px;
+                                            background: ver.id == root.new-instance-version ? #26164a : AveTheme.bg-input;
+                                            border-width: 1px;
+                                            border-color: ver.id == root.new-instance-version ? AveTheme.border-accent : AveTheme.border-subtle;
+                                            TouchArea {
+                                                clicked => {
+                                                    root.new-instance-version = ver.id;
+                                                    if root.new-instance-name == "" { root.new-instance-name = ver.id; }
+                                                }
+                                            }
+                                            HorizontalLayout {
+                                                padding-left: 10px;
+                                                padding-right: 10px;
+                                                Text { text: (ver.id == root.new-instance-version ? "★ " : "") + ver.id; color: AveTheme.text-primary; font-size: 12px; font-weight: 700; vertical-alignment: center; horizontal-stretch: 1; }
+                                                Text { text: ver.kind + " • " + ver.release-date; color: AveTheme.text-secondary; font-size: 11px; vertical-alignment: center; }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if active-page == "instance-edit" : VerticalLayout {
+                        spacing: 14px;
+                        padding-bottom: 18px;
+
+                            AveCard {
+                                VerticalLayout {
+                                    padding: 16px;
+                                    spacing: 10px;
+                                    HorizontalLayout {
+                                        spacing: 8px;
+                                        AveSecondaryButton { text: "← Back"; width: 82px; height: 36px; clicked => { root.active-page = "home"; } }
+                                        LineEdit { text <=> root.edit-inst-name; placeholder-text: "Instance Name"; horizontal-stretch: 1; height: 36px; }
+                                        StatusPill { label: root.edit-inst-mc + " • " + root.edit-inst-loader + " • ⏱ " + root.edit-inst-playtime; }
+                                    }
+                                    HorizontalLayout {
+                                        alignment: start;
+                                        spacing: 8px;
+                                        AveSecondaryButton { text: "📂 Open Folder"; height: 36px; clicked => { root.open-instance-folder(root.selected-instance-id); } }
+                                        AveSecondaryButton { text: "⧉ Duplicate"; height: 36px; clicked => { root.duplicate-instance(root.selected-instance-id); } }
+                                        AveSecondaryButton { text: "📦 Export .aveinst"; height: 36px; clicked => { root.export-instance(root.selected-instance-id); } }
+                                        AvePrimaryButton { text: "💾 Save Changes"; height: 36px; clicked => { root.save-instance-settings(); } }
+                                        AvePrimaryButton {
+                                            text: root.is-launching ? "LAUNCHING..." : "LAUNCH";
+                                            height: 36px;
+                                            enabled: !root.is-launching;
+                                            clicked => {
+                                                root.save-instance-settings();
+                                                root.play-java(root.selected-instance-id);
+                                            }
+                                        }
+                                    }
+                                    if root.edit-inst-status != "" : Text {
+                                        text: root.edit-inst-status;
+                                        color: AveTheme.accent-soft;
+                                        font-size: 12px;
+                                        font-weight: 700;
+                                    }
+                                }
+                            }
+
+                            AveCard {
+                                VerticalLayout {
+                                    padding: 16px;
+                                    spacing: 12px;
+                                    Text { text: "Java"; color: AveTheme.text-primary; font-size: 16px; font-weight: 800; }
+
+                                    HorizontalLayout {
+                                        spacing: 8px;
+                                        Text { text: "Java Location"; color: AveTheme.text-secondary; font-size: 12px; width: 110px; vertical-alignment: center; }
+                                        LineEdit {
+                                            text <=> root.edit-inst-java-path;
+                                            placeholder-text: "Auto-detect system OpenJDK (or browse custom java binary)";
+                                            horizontal-stretch: 1;
+                                            height: 34px;
+                                        }
+                                        AveSecondaryButton { text: "Auto"; width: 64px; height: 34px; clicked => { root.edit-inst-java-path = ""; } }
+                                        AveSecondaryButton { text: "Browse..."; width: 88px; height: 34px; clicked => { root.browse-instance-java(); } }
+                                    }
+
+                                    HorizontalLayout {
+                                        alignment: space-between;
+                                        spacing: 8px;
+                                        HorizontalLayout {
+                                            spacing: 8px;
+                                            Text { text: "Java Memory"; color: AveTheme.text-primary; font-size: 13px; font-weight: 700; vertical-alignment: center; }
+                                            Rectangle {
+                                                height: 22px;
+                                                width: 78px;
+                                                border-radius: 6px;
+                                                background: root.edit-inst-mem-mode == "manual" ? #1d6fd8 : #26164a;
+                                                Text {
+                                                    text: root.edit-inst-mem-mode == "manual" ? "Local" : (root.edit-inst-mem-mode == "unassign" ? "Unassigned" : "Auto");
+                                                    color: #ffffff;
+                                                    font-size: 11px;
+                                                    font-weight: 700;
+                                                    horizontal-alignment: center;
+                                                    vertical-alignment: center;
+                                                }
+                                            }
+                                        }
+                                        HorizontalLayout {
+                                            spacing: 6px;
+                                            AveFilterChip { text: "UNASSIGN"; width: 86px; active: root.edit-inst-mem-mode == "unassign"; clicked => { root.edit-inst-mem-mode = "unassign"; } }
+                                            AveFilterChip { text: "AUTO"; width: 68px; active: root.edit-inst-mem-mode == "auto"; clicked => { root.edit-inst-mem-mode = "auto"; } }
+                                            AveFilterChip { text: "MANUAL"; width: 78px; active: root.edit-inst-mem-mode == "manual"; clicked => { root.edit-inst-mem-mode = "manual"; } }
+                                        }
+                                    }
+
+                                    if root.edit-inst-mem-mode == "manual" : HorizontalLayout {
+                                        spacing: 10px;
+                                        Text { text: "Min RAM (MB)"; color: AveTheme.text-secondary; font-size: 12px; vertical-alignment: center; }
+                                        LineEdit { text <=> root.edit-inst-min-ram; width: 90px; height: 32px; }
+                                        Text { text: "Max RAM (MB)"; color: AveTheme.text-secondary; font-size: 12px; vertical-alignment: center; }
+                                        LineEdit { text <=> root.edit-inst-max-ram; width: 90px; height: 32px; }
+                                        AveFilterChip { text: "1 GB"; width: 52px; active: root.edit-inst-max-ram == "1024"; clicked => { root.edit-inst-min-ram = "512"; root.edit-inst-max-ram = "1024"; } }
+                                        AveFilterChip { text: "2 GB"; width: 52px; active: root.edit-inst-max-ram == "2048"; clicked => { root.edit-inst-min-ram = "512"; root.edit-inst-max-ram = "2048"; } }
+                                        AveFilterChip { text: "4 GB"; width: 52px; active: root.edit-inst-max-ram == "4096"; clicked => { root.edit-inst-min-ram = "1024"; root.edit-inst-max-ram = "4096"; } }
+                                        AveFilterChip { text: "8 GB"; width: 52px; active: root.edit-inst-max-ram == "8192"; clicked => { root.edit-inst-min-ram = "2048"; root.edit-inst-max-ram = "8192"; } }
+                                    }
+
+                                    Rectangle {
+                                        height: 24px;
+                                        border-radius: 6px;
+                                        background: #141926;
+                                        border-width: 1px;
+                                        border-color: AveTheme.border-subtle;
+                                        clip: true;
+                                        Rectangle {
+                                            x: 0px;
+                                            y: 0px;
+                                            width: parent.width * root.system-ram-ratio;
+                                            height: 100%;
+                                            background: #1d6fd8;
+                                        }
+                                        Text {
+                                            text: "System Memory: " + root.system-ram-text;
+                                            color: #ffffff;
+                                            font-size: 11px;
+                                            font-weight: 700;
+                                            horizontal-alignment: center;
+                                            vertical-alignment: center;
+                                        }
+                                    }
+
+                                    HorizontalLayout {
+                                        spacing: 12px;
+                                        VerticalLayout {
+                                            horizontal-stretch: 1;
+                                            spacing: 4px;
+                                            HorizontalLayout {
+                                                spacing: 6px;
+                                                Text { text: "Prepend Command"; color: AveTheme.text-primary; font-size: 12px; font-weight: 700; vertical-alignment: center; }
+                                                Rectangle {
+                                                    height: 20px; width: 54px; border-radius: 5px;
+                                                    background: root.edit-inst-prepend == "" ? #7b4dff : #1d6fd8;
+                                                    Text { text: root.edit-inst-prepend == "" ? "Global" : "Local"; color: #ffffff; font-size: 10px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+                                                }
+                                            }
+                                            LineEdit { text <=> root.edit-inst-prepend; placeholder-text: "e.g. mangohud or gamemoderun"; height: 34px; }
+                                        }
+                                        VerticalLayout {
+                                            horizontal-stretch: 1;
+                                            spacing: 4px;
+                                            HorizontalLayout {
+                                                spacing: 6px;
+                                                Text { text: "JVM Options"; color: AveTheme.text-primary; font-size: 12px; font-weight: 700; vertical-alignment: center; }
+                                                Rectangle {
+                                                    height: 20px; width: 54px; border-radius: 5px;
+                                                    background: root.edit-inst-jvm-args == "" ? #7b4dff : #1d6fd8;
+                                                    Text { text: root.edit-inst-jvm-args == "" ? "Global" : "Local"; color: #ffffff; font-size: 10px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+                                                }
+                                            }
+                                            LineEdit { text <=> root.edit-inst-jvm-args; placeholder-text: "Extra arguments to pass to the JVM"; height: 34px; }
+                                        }
+                                    }
+
+                                    VerticalLayout {
+                                        spacing: 4px;
+                                        Text { text: "Environment Variables (KEY=VALUE;KEY2=VALUE2)"; color: AveTheme.text-primary; font-size: 12px; font-weight: 700; }
+                                        LineEdit { text <=> root.edit-inst-env-vars; placeholder-text: "e.g. MESA_GL_VERSION_OVERRIDE=4.6;DRI_PRIME=1"; height: 34px; }
+                                    }
+                                }
+                            }
+
+                            AveCard {
+                                VerticalLayout {
+                                    padding: 16px;
+                                    spacing: 12px;
+                                    Text { text: "Minecraft & Optimization"; color: AveTheme.text-primary; font-size: 16px; font-weight: 800; }
+
+                                    HorizontalLayout {
+                                        spacing: 6px;
+                                        Text { text: "Mod Loader"; color: AveTheme.text-secondary; font-size: 12px; width: 90px; vertical-alignment: center; }
+                                        AveFilterChip { text: "Vanilla"; width: 72px; active: root.edit-inst-loader == "Vanilla"; clicked => { root.edit-inst-loader = "Vanilla"; } }
+                                        AveFilterChip { text: "Fabric"; width: 72px; active: root.edit-inst-loader == "Fabric"; clicked => { root.edit-inst-loader = "Fabric"; } }
+                                        AveFilterChip { text: "NeoForge"; width: 84px; active: root.edit-inst-loader == "NeoForge"; clicked => { root.edit-inst-loader = "NeoForge"; } }
+                                        AveFilterChip { text: "Forge"; width: 70px; active: root.edit-inst-loader == "Forge"; clicked => { root.edit-inst-loader = "Forge"; } }
+                                        AveFilterChip { text: "Quilt"; width: 68px; active: root.edit-inst-loader == "Quilt"; clicked => { root.edit-inst-loader = "Quilt"; } }
+                                        AveFilterChip { text: "OptiFine"; width: 80px; active: root.edit-inst-loader == "OptiFine"; clicked => { root.edit-inst-loader = "OptiFine"; } }
+                                    }
+
+                                    HorizontalLayout {
+                                        spacing: 6px;
+                                        Text { text: "AVE Boost"; color: AveTheme.text-secondary; font-size: 12px; width: 90px; vertical-alignment: center; }
+                                        AveFilterChip { text: "Ultra Low"; width: 78px; active: root.edit-inst-profile == "Ultra Low"; clicked => { root.edit-inst-profile = "Ultra Low"; } }
+                                        AveFilterChip { text: "Potato"; width: 66px; active: root.edit-inst-profile == "Potato"; clicked => { root.edit-inst-profile = "Potato"; } }
+                                        AveFilterChip { text: "Battery Saver"; width: 98px; active: root.edit-inst-profile == "Battery Saver"; clicked => { root.edit-inst-profile = "Battery Saver"; } }
+                                        AveFilterChip { text: "Balanced"; width: 78px; active: root.edit-inst-profile == "Balanced"; clicked => { root.edit-inst-profile = "Balanced"; } }
+                                        AveFilterChip { text: "High FPS"; width: 78px; active: root.edit-inst-profile == "High FPS"; clicked => { root.edit-inst-profile = "High FPS"; } }
+                                        AveFilterChip { text: "Maximum Performance"; width: 146px; active: root.edit-inst-profile == "Maximum Performance"; clicked => { root.edit-inst-profile = "Maximum Performance"; } }
+                                    }
+
+                                    AveToggleRow {
+                                        label: "Use shared game settings (links options.txt across instances)";
+                                        checked <=> root.edit-inst-shared-options;
+                                    }
+                                    AveToggleRow {
+                                        label: "Use shared servers list (links servers.dat across instances)";
+                                        checked <=> root.edit-inst-shared-servers;
+                                    }
+                                    AveToggleRow {
+                                        label: "Enable GameMode for this instance (Linux)";
+                                        checked <=> root.edit-inst-gamemode;
+                                    }
+                                    AveToggleRow {
+                                        label: "Launch in Fullscreen";
+                                        checked <=> root.edit-inst-fullscreen;
+                                    }
+
+                                    HorizontalLayout {
+                                        spacing: 10px;
+                                        Text { text: "Window Size"; color: AveTheme.text-secondary; font-size: 12px; width: 90px; vertical-alignment: center; }
+                                        LineEdit { text <=> root.edit-inst-width; width: 84px; height: 32px; }
+                                        Text { text: "x"; color: AveTheme.text-secondary; font-size: 12px; vertical-alignment: center; }
+                                        LineEdit { text <=> root.edit-inst-height; width: 84px; height: 32px; }
+                                    }
+
+                                    HorizontalLayout {
+                                        spacing: 12px;
+                                        VerticalLayout {
+                                            horizontal-stretch: 1;
+                                            spacing: 4px;
+                                            Text { text: "Pre-Execute Command"; color: AveTheme.text-primary; font-size: 12px; font-weight: 700; }
+                                            LineEdit { text <=> root.edit-inst-pre-exec; placeholder-text: "Shell command to run before Minecraft starts"; height: 34px; }
+                                        }
+                                        VerticalLayout {
+                                            horizontal-stretch: 1;
+                                            spacing: 4px;
+                                            Text { text: "Minecraft Options"; color: AveTheme.text-primary; font-size: 12px; font-weight: 700; }
+                                            LineEdit { text <=> root.edit-inst-mc-args; placeholder-text: "e.g. --server play.hypixel.net --port 25565"; height: 34px; }
+                                        }
+                                    }
+
+                                    HorizontalLayout {
+                                        alignment: space-between;
+                                        VerticalLayout {
+                                            spacing: 2px;
+                                            Text { text: "Create Desktop & App Shortcut"; color: AveTheme.text-primary; font-size: 12px; font-weight: 700; }
+                                            Text { text: "Launch AVE Launcher with its logo from your Desktop and Applications menu."; color: AveTheme.text-secondary; font-size: 11px; }
+                                        }
+                                        AveSecondaryButton {
+                                            text: "Create Shortcut";
+                                            height: 34px;
+                                            clicked => { root.create-desktop-shortcut(root.edit-inst-name); }
+                                        }
+                                    }
+                                }
+                            }
+                    }
+
+                    if active-page == "bedrock" : VerticalLayout {
+                        spacing: 14px;
+                        AveCard {
+                            VerticalLayout {
+                                padding: 18px;
+                                spacing: 12px;
+                                HorizontalLayout {
+                                    spacing: 12px;
+                                    VerticalLayout {
+                                        horizontal-stretch: 1;
+                                        spacing: 4px;
+                                        Text { text: "Minecraft: Bedrock Edition"; color: AveTheme.text-primary; font-size: 20px; font-weight: 800; }
+                                        Text { text: root.bedrock-status; color: AveTheme.accent-soft; font-size: 13px; wrap: word-wrap; }
+                                    }
+                                    AvePrimaryButton {
+                                        text: "Launch Bedrock";
+                                        height: 42px;
+                                        clicked => { root.play-bedrock(); }
+                                    }
+                                }
+                                Rectangle { height: 1px; background: AveTheme.border-subtle; }
+                                Text {
+                                    text: "Platform Integration: AVE Launcher detects and launches the legitimately installed Minecraft Bedrock app via supported OS APIs (Microsoft Store / Xbox App on Windows, official APK on Android, verified integrations on Linux). Licensing and app sandboxing are never bypassed.";
+                                    color: AveTheme.text-secondary;
+                                    font-size: 12px;
+                                    wrap: word-wrap;
+                                }
+                            }
+                        }
+
+                        AveCard {
+                            VerticalLayout {
+                                padding: 18px;
+                                spacing: 10px;
+                                Text { text: "📱 Mobile Touch Controls & Resolution Scale (AVE Mobile)"; color: AveTheme.text-primary; font-size: 16px; font-weight: 800; }
+                                HorizontalLayout {
+                                    alignment: start;
+                                    spacing: 8px;
+                                    Text { text: "Control Scheme:"; color: AveTheme.text-secondary; font-size: 12px; vertical-alignment: center; }
+                                    AveFilterChip { text: "Dynamic Joystick"; active: root.mobile-control-style == "Dynamic Joystick"; clicked => { root.mobile-control-style = "Dynamic Joystick"; } }
+                                    AveFilterChip { text: "Fixed D-Pad"; active: root.mobile-control-style == "Fixed D-Pad"; clicked => { root.mobile-control-style = "Fixed D-Pad"; } }
+                                    AveFilterChip { text: "Bedrock Touch"; active: root.mobile-control-style == "Bedrock Touch"; clicked => { root.mobile-control-style = "Bedrock Touch"; } }
+                                    AveFilterChip { text: "Virtual Pointer"; active: root.mobile-control-style == "Virtual Pointer"; clicked => { root.mobile-control-style = "Virtual Pointer"; } }
+                                }
+                                HorizontalLayout {
+                                    alignment: start;
+                                    spacing: 8px;
+                                    Text { text: "Render Resolution Scale:"; color: AveTheme.text-secondary; font-size: 12px; vertical-alignment: center; }
+                                    AveFilterChip { text: "50% (Max FPS)"; active: root.mobile-res-scale == 50; clicked => { root.mobile-res-scale = 50; } }
+                                    AveFilterChip { text: "75% (Balanced)"; active: root.mobile-res-scale == 75; clicked => { root.mobile-res-scale = 75; } }
+                                    AveFilterChip { text: "100% (Native)"; active: root.mobile-res-scale == 100; clicked => { root.mobile-res-scale = 100; } }
+                                }
+                            }
+                        }
+
+                        AveCard {
+                            VerticalLayout {
+                                padding: 18px;
+                                spacing: 10px;
+                                Text { text: "Xbox Live & Microsoft Account Sync"; color: AveTheme.text-primary; font-size: 16px; font-weight: 800; }
+                                Text {
+                                    text: "Active Account: " + root.active-account-name + " (" + root.active-account-type + ")";
+                                    color: AveTheme.text-secondary;
+                                    font-size: 13px;
+                                }
+                                if root.auth-notice != "" : Text {
+                                    text: root.auth-notice;
+                                    color: AveTheme.accent-soft;
+                                    font-size: 12px;
+                                    wrap: word-wrap;
+                                }
+                                HorizontalLayout {
+                                    alignment: start;
+                                    spacing: 10px;
+                                    AvePrimaryButton {
+                                        text: "Sign in with Microsoft (Auto-Detect)";
+                                        clicked => { root.start-microsoft-login(); }
+                                    }
+                                    AveSecondaryButton {
+                                        text: "Manage Accounts";
+                                        clicked => { root.active-page = "accounts"; }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if active-page == "mods" : AveCard {
+                        vertical-stretch: 1;
+                        VerticalLayout {
+                            padding: 16px;
+                            spacing: 12px;
+                            HorizontalLayout {
+                                alignment: space-between;
+                                Text { text: "Modrinth Content Browser"; color: AveTheme.text-primary; font-size: 18px; font-weight: 800; vertical-alignment: center; }
+                                HorizontalLayout {
+                                    spacing: 6px;
+                                    AveFilterChip { text: "Mods"; width: 76px; active: root.content-tab == "mods"; clicked => { root.content-tab = "mods"; root.search-mods(root.mod-search-query, "mods"); } }
+                                    AveFilterChip { text: "Resource Packs"; width: 120px; active: root.content-tab == "resourcepacks"; clicked => { root.content-tab = "resourcepacks"; root.search-mods(root.mod-search-query, "resourcepacks"); } }
+                                    AveFilterChip { text: "Shaders"; width: 84px; active: root.content-tab == "shaders"; clicked => { root.content-tab = "shaders"; root.search-mods(root.mod-search-query, "shaders"); } }
+                                }
+                            }
+                            HorizontalLayout {
+                                spacing: 8px;
+                                LineEdit {
+                                    placeholder-text: "Search mods, resource packs, shaders...";
+                                    text <=> root.mod-search-query;
+                                    horizontal-stretch: 1;
+                                    height: 38px;
+                                    edited(txt) => { root.search-mods(txt, root.content-tab); }
+                                }
+                                AvePrimaryButton { text: "Search"; width: 96px; height: 38px; clicked => { root.search-mods(root.mod-search-query, root.content-tab); } }
+                            }
+                            Text { text: root.mod-status; color: AveTheme.accent-soft; font-size: 12px; }
+                            for hit in root.mod-hits : Rectangle {
+                                height: 74px;
+                                border-radius: 8px;
+                                background: AveTheme.bg-input;
+                                border-width: 1px;
+                                border-color: AveTheme.border-subtle;
+                                HorizontalLayout {
+                                    padding: 10px;
+                                    spacing: 12px;
+                                    Rectangle {
+                                        width: 48px;
+                                        height: 48px;
+                                        border-radius: 8px;
+                                        background: AveTheme.bg-card;
+                                        border-width: 1px;
+                                        border-color: AveTheme.border-subtle;
+                                        clip: true;
+                                        y: (parent.height - self.height) / 2;
+                                        Image {
+                                            source: hit.has-icon ? hit.icon : @image-url("../assets/grass_icon.png");
+                                            width: 100%;
+                                            height: 100%;
+                                            image-fit: cover;
+                                        }
+                                    }
+                                    VerticalLayout {
+                                        horizontal-stretch: 1;
+                                        alignment: center;
+                                        spacing: 2px;
+                                        Text { text: hit.title + "  (" + hit.author + " • " + hit.downloads + " downloads)"; color: AveTheme.text-primary; font-size: 13px; font-weight: 700; overflow: elide; }
+                                        Text { text: hit.description; color: AveTheme.text-secondary; font-size: 11px; overflow: elide; }
+                                    }
+                                    AvePrimaryButton { text: "⬇ Install"; width: 96px; height: 34px; y: (parent.height - self.height) / 2; clicked => { root.install-mod(hit.project-id, hit.title); } }
+                                }
+                            }
+                        }
+                    }
+
+                    if active-page == "skins" : AveCard {
+                        vertical-stretch: 1;
+                        VerticalLayout {
+                            padding: 20px;
+                            spacing: 14px;
+                            Text { text: "Cosmetics, Skins & Capes Studio (3D Character & Real In-Game Sync)"; color: AveTheme.text-primary; font-size: 18px; font-weight: 800; }
+                            HorizontalLayout {
+                                vertical-stretch: 1;
+                                spacing: 20px;
+                                VerticalLayout {
+                                    spacing: 8px;
+                                    width: 240px;
+                                    Rectangle {
+                                        width: 240px;
+                                        vertical-stretch: 1;
+                                        min-height: 280px;
+                                        border-radius: 12px;
+                                        background: #0d091a;
+                                        border-width: 1px;
+                                        border-color: AveTheme.border-accent;
+                                        clip: true;
+                                        Image {
+                                            source: @image-url("../assets/home_backdrop.png");
+                                            width: 100%;
+                                            height: 100%;
+                                            opacity: 0.30;
+                                            image-fit: cover;
+                                        }
+                                        Image {
+                                            source: root.has-custom-skin ? root.custom-skin-preview : @image-url("../assets/skin_3d_preview.png");
+                                            width: 200px;
+                                            height: 264px;
+                                            x: (parent.width - self.width) / 2;
+                                            y: (parent.height - self.height) / 2;
+                                            image-fit: contain;
+                                        }
+                                    }
+                                    HorizontalLayout {
+                                        spacing: 6px;
+                                        alignment: center;
+                                        AveFilterChip { text: "⟲"; width: 42px; clicked => { root.rotate-skin-yaw(-30.0); } }
+                                        AveFilterChip { text: "Front"; width: 56px; clicked => { root.rotate-skin-yaw(0.0); } }
+                                        AveFilterChip { text: "⟳"; width: 42px; clicked => { root.rotate-skin-yaw(30.0); } }
+                                        AveFilterChip { text: "Spin"; width: 54px; active: root.skin-auto-spin; clicked => { root.toggle-skin-spin(); } }
+                                    }
+                                }
+                                VerticalLayout {
+                                    horizontal-stretch: 1;
+                                    spacing: 12px;
+                                    Text { text: "Active Account: " + root.active-account-name + " (" + root.active-account-type + ")"; color: AveTheme.text-primary; font-size: 14px; font-weight: 700; }
+                                    Text { text: root.skin-status; color: AveTheme.accent-soft; font-size: 12px; wrap: word-wrap; }
+                                    HorizontalLayout {
+                                        spacing: 8px;
+                                        AveFilterChip { text: "Idle"; width: 72px; active: root.skin-anim-mode == "idle"; clicked => { root.skin-anim-mode = "idle"; } }
+                                        AveFilterChip { text: "Walk"; width: 72px; active: root.skin-anim-mode == "walk"; clicked => { root.skin-anim-mode = "walk"; } }
+                                        AveFilterChip { text: "Run"; width: 72px; active: root.skin-anim-mode == "run"; clicked => { root.skin-anim-mode = "run"; } }
+                                        AvePrimaryButton { text: "Sync Microsoft"; width: 130px; clicked => { root.sync-microsoft-skin(); } }
+                                    }
+                                    HorizontalLayout {
+                                        alignment: start;
+                                        spacing: 8px;
+                                        Text { text: "Model:"; color: AveTheme.text-secondary; font-size: 12px; font-weight: 700; vertical-alignment: center; }
+                                        AveFilterChip { text: root.skin-slim-arms ? "Slim (Alex)" : "Classic (Wide)"; active: root.skin-slim-arms; clicked => { root.skin-slim-arms = !root.skin-slim-arms; } }
+                                        AveFilterChip { text: root.skin-show-layers ? "3D Layers: ON" : "3D Layers: OFF"; active: root.skin-show-layers; clicked => { root.skin-show-layers = !root.skin-show-layers; } }
+                                    }
+                                    HorizontalLayout {
+                                        alignment: start;
+                                        spacing: 8px;
+                                        Text { text: "Aura:"; color: AveTheme.text-secondary; font-size: 12px; font-weight: 700; vertical-alignment: center; }
+                                        AveFilterChip { text: "Purple"; active: root.skin-aura-color == "purple"; clicked => { root.skin-aura-color = "purple"; } }
+                                        AveFilterChip { text: "Cyan"; active: root.skin-aura-color == "cyan"; clicked => { root.skin-aura-color = "cyan"; } }
+                                        AveFilterChip { text: "Gold"; active: root.skin-aura-color == "gold"; clicked => { root.skin-aura-color = "gold"; } }
+                                    }
+                                    HorizontalLayout {
+                                        spacing: 8px;
+                                        LineEdit { placeholder-text: "Skin PNG path (64x64)..."; text <=> root.skin-path-input; horizontal-stretch: 1; height: 36px; }
+                                        AveSecondaryButton { text: "📁 Browse"; width: 96px; height: 36px; clicked => { root.browse-skin-file(); } }
+                                        AvePrimaryButton { text: "Apply Skin"; width: 104px; height: 36px; clicked => { root.apply-skin(root.skin-path-input); } }
+                                    }
+                                    HorizontalLayout {
+                                        spacing: 8px;
+                                        LineEdit { placeholder-text: "Cape PNG path (64x32)..."; text <=> root.cape-path-input; horizontal-stretch: 1; height: 36px; }
+                                        AveSecondaryButton { text: "📁 Browse"; width: 96px; height: 36px; clicked => { root.browse-cape-file(); } }
+                                        AveSecondaryButton { text: "Apply Cape"; width: 104px; height: 36px; clicked => { root.apply-cape(root.cape-path-input); } }
+                                    }
+
+                                    Text { text: "Default AVE Capes (" + root.default-capes.length + " HD Capes — Click to Equip)"; color: AveTheme.text-primary; font-size: 13px; font-weight: 800; }
+                                    Rectangle {
+                                        height: 332px;
+                                        clip: false;
+                                        for cape[idx] in root.default-capes : Rectangle {
+                                            x: mod(idx, 5) * 90px;
+                                            y: floor(idx / 5) * 110px;
+                                            width: 82px;
+                                            height: 102px;
+                                            border-radius: 10px;
+                                            background: cape.id == root.selected-cape-id ? #27272f : AveTheme.bg-input;
+                                            border-width: cape.id == root.selected-cape-id ? 2px : 1px;
+                                            border-color: cape.id == root.selected-cape-id ? AveTheme.border-accent : AveTheme.border-subtle;
+                                            TouchArea {
+                                                clicked => {
+                                                    root.selected-cape-id = cape.id;
+                                                    root.cape-path-input = cape.path;
+                                                    root.apply-cape(cape.path);
+                                                }
+                                            }
+                                            VerticalLayout {
+                                                padding: 6px;
+                                                spacing: 4px;
+                                                alignment: center;
+                                                Image {
+                                                    source: cape.preview;
+                                                    width: 56px;
+                                                    height: 66px;
+                                                    x: (parent.width - self.width) / 2;
+                                                    image-fit: contain;
+                                                }
+                                                Text {
+                                                    text: cape.name;
+                                                    color: cape.id == root.selected-cape-id ? #ffffff : AveTheme.text-secondary;
+                                                    font-size: 10px;
+                                                    font-weight: 700;
+                                                    horizontal-alignment: center;
+                                                    overflow: elide;
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if active-page == "accounts" : HorizontalLayout {
+                        vertical-stretch: 1;
+                        spacing: 14px;
+                        AveCard {
+                            horizontal-stretch: 1;
+                            VerticalLayout {
+                                padding: 16px;
+                                spacing: 10px;
+                                Text { text: "Saved Accounts"; color: AveTheme.text-primary; font-size: 17px; font-weight: 800; }
+                                for acc in root.accounts : Rectangle {
+                                    height: 54px;
+                                    border-radius: 8px;
+                                    background: AveTheme.bg-input;
+                                    border-width: 1px;
+                                    border-color: acc.is-default ? AveTheme.border-accent : AveTheme.border-subtle;
+                                    HorizontalLayout {
+                                        padding-left: 12px;
+                                        padding-right: 12px;
+                                        spacing: 10px;
+                                        Image { source: @image-url("../assets/steve_head.png"); width: 32px; height: 32px; image-fit: contain; y: (parent.height - self.height) / 2; }
+                                        VerticalLayout {
+                                            horizontal-stretch: 1;
+                                            alignment: center;
+                                            Text { text: acc.username; color: AveTheme.text-primary; font-size: 14px; font-weight: 700; }
+                                            Text { text: acc.kind; color: AveTheme.text-secondary; font-size: 11px; }
+                                        }
+                                        AveSecondaryButton { text: acc.is-default ? "✓ Default" : "Set Default"; width: 96px; height: 32px; y: (parent.height - self.height) / 2; clicked => { root.set-default-account(acc.id); } }
+                                    }
+                                }
+                            }
+                        }
+                        AveCard {
+                            horizontal-stretch: 1;
+                            VerticalLayout {
+                                padding: 16px;
+                                spacing: 12px;
+                                Text { text: "Add Microsoft or Offline Account"; color: AveTheme.text-primary; font-size: 17px; font-weight: 800; }
+                                if root.auth-notice != "" : Rectangle {
+                                    height: 52px;
+                                    border-radius: 8px;
+                                    background: #26164a;
+                                    border-width: 1px;
+                                    border-color: AveTheme.border-accent;
+                                    Text { text: root.auth-notice; color: #ffffff; font-size: 12px; horizontal-alignment: center; vertical-alignment: center; wrap: word-wrap; }
+                                }
+                                AvePrimaryButton { text: "Sign in with Microsoft (Auto-Detect)"; clicked => { root.start-microsoft-login(); } }
+                                Rectangle { height: 1px; background: AveTheme.border-subtle; }
+                                HorizontalLayout {
+                                    spacing: 8px;
+                                    LineEdit { placeholder-text: "Offline username (3-16 chars)..."; text <=> root.new-offline-username; horizontal-stretch: 1; height: 36px; }
+                                    AveSecondaryButton { text: "Add Offline"; width: 110px; height: 36px; clicked => { root.create-offline-account(root.new-offline-username); root.new-offline-username = ""; } }
+                                }
+                            }
+                        }
+                    }
+
+                    if active-page == "boost" : VerticalLayout {
+                        vertical-stretch: 1;
+                        spacing: 14px;
+                        AveCard {
+                            VerticalLayout {
+                                padding: 16px;
+                                spacing: 12px;
+                                Text { text: "AVE Boost Engine Optimization"; color: AveTheme.text-primary; font-size: 18px; font-weight: 800; }
+                                Text { text: "Profile: " + root.boost-profile + "  —  " + root.boost-summary; color: AveTheme.accent-soft; font-size: 13px; wrap: word-wrap; }
+                                HorizontalLayout {
+                                    alignment: start;
+                                    spacing: 8px;
+                                    AveFilterChip { text: "Ultra Low"; active: root.boost-profile == "Ultra Low"; clicked => { root.select-boost-profile("UltraLow"); } }
+                                    AveFilterChip { text: "Battery Saver"; active: root.boost-profile == "Battery Saver"; clicked => { root.select-boost-profile("BatterySaver"); } }
+                                    AveFilterChip { text: "Balanced"; active: root.boost-profile == "Balanced"; clicked => { root.select-boost-profile("Balanced"); } }
+                                    AveFilterChip { text: "High FPS"; active: root.boost-profile == "High FPS"; clicked => { root.select-boost-profile("HighFps"); } }
+                                    AveFilterChip { text: "Max Perf"; active: root.boost-profile == "Maximum Performance"; clicked => { root.select-boost-profile("MaximumPerformance"); } }
+                                }
+                                HorizontalLayout {
+                                    alignment: start;
+                                    spacing: 10px;
+                                    AvePrimaryButton { text: "⚡ Apply Engine Tweaks (options.txt + JVM)"; clicked => { root.apply-boost-engine(); } }
+                                    AveSecondaryButton { text: "🚀 Install Optional FPS Mods"; clicked => { root.install-ave-fps-stack(); } }
+                                }
+                            }
+                        }
+                        AveCard {
+                            vertical-stretch: 1;
+                            VerticalLayout {
+                                padding: 16px;
+                                spacing: 10px;
+                                HorizontalLayout {
+                                    spacing: 10px;
+                                    Text {
+                                        text: "Live Game Console & Crash Analyzer";
+                                        color: AveTheme.text-primary;
+                                        font-size: 16px;
+                                        font-weight: 800;
+                                        horizontal-stretch: 1;
+                                        vertical-alignment: center;
+                                        overflow: elide;
+                                    }
+                                    AveSecondaryButton { text: "Run Crash Check"; height: 32px; clicked => { root.analyze-sample-crash(); } }
+                                }
+                                Text { text: root.crash-diagnosis; color: AveTheme.accent-soft; font-size: 12px; wrap: word-wrap; }
+                                Rectangle {
+                                    vertical-stretch: 1;
+                                    min-height: 140px;
+                                    border-radius: 8px;
+                                    background: #090710;
+                                    border-width: 1px;
+                                    border-color: AveTheme.border-subtle;
+                                    VerticalLayout {
+                                        padding: 10px;
+                                        Text { text: root.console-log; color: AveTheme.text-secondary; font-size: 11px; wrap: word-wrap; }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if active-page == "settings" : VerticalLayout {
+                        spacing: 14px;
+                        AveCard {
+                            VerticalLayout {
+                                padding: 16px;
+                                spacing: 10px;
+                                Text { text: "Launcher & Runtime Settings"; color: AveTheme.text-primary; font-size: 18px; font-weight: 800; }
+                                HorizontalLayout {
+                                    alignment: start;
+                                    spacing: 8px;
+                                    Text { text: "Theme Accent:"; color: AveTheme.text-secondary; font-size: 12px; vertical-alignment: center; }
+                                    AveFilterChip { text: "Purple Neon"; active: AveTheme.accent-mode == "purple"; clicked => { AveTheme.accent-mode = "purple"; } }
+                                    AveFilterChip { text: "Cyber Blue"; active: AveTheme.accent-mode == "blue"; clicked => { AveTheme.accent-mode = "blue"; } }
+                                    AveFilterChip { text: "Emerald"; active: AveTheme.accent-mode == "emerald"; clicked => { AveTheme.accent-mode = "emerald"; } }
+                                    AveFilterChip { text: "Crimson"; active: AveTheme.accent-mode == "crimson"; clicked => { AveTheme.accent-mode = "crimson"; } }
+                                }
+                                AveToggleRow { label: "Close launcher after Minecraft starts (Desktop)"; checked <=> root.setting-close-on-launch; }
+                                AveToggleRow { label: "Enable Linux GameMode (gamemoderun) when available"; checked <=> root.setting-gamemode; }
+                                AveToggleRow { label: "Low-Resource UI Mode"; checked <=> root.setting-low-resource; }
+                                AveToggleRow { label: "Safe-Mode Graphics Renderer (GL4ES / Basic OpenGL)"; checked <=> root.setting-safe-renderer; }
+                                Text { text: "Detected Java: " + root.java-runtime-summary; color: AveTheme.text-secondary; font-size: 12px; wrap: word-wrap; }
+                                HorizontalLayout {
+                                    alignment: start;
+                                    spacing: 10px;
+                                    AvePrimaryButton { text: "Save Settings"; clicked => { root.save-settings(); } }
+                                    AveSecondaryButton { text: "Open Game Directory"; clicked => { root.open-game-dir(); } }
+                                }
+                            }
+                        }
+                        AveCard {
+                            VerticalLayout {
+                                padding: 16px;
+                                spacing: 8px;
+                                Text { text: "🎮 Discord Rich Presence"; color: AveTheme.text-primary; font-size: 16px; font-weight: 800; }
+                                AveToggleRow { label: "Auto-detect Discord & show 'Playing AVE Launcher' + version + timer"; checked <=> root.setting-discord-rpc; }
+                                Text { text: root.discord-rpc-status; color: AveTheme.accent-bright; font-size: 12px; wrap: word-wrap; }
+                            }
+                        }
+                        AveCard {
+                            VerticalLayout {
+                                padding: 16px;
+                                spacing: 8px;
+                                HorizontalLayout {
+                                    alignment: space-between;
+                                    Text { text: "👨‍💻 Developers, Staff & Team (Synced from Website Admin)"; color: AveTheme.text-primary; font-size: 16px; font-weight: 800; vertical-alignment: center; }
+                                    AveSecondaryButton { text: "↻ Refresh"; height: 28px; clicked => { root.refresh-team(); } }
+                                }
+                                for m in root.team-members : Rectangle {
+                                    height: 44px;
+                                    border-radius: 8px;
+                                    background: AveTheme.bg-input;
+                                    border-width: 1px;
+                                    border-color: AveTheme.border-subtle;
+                                    TouchArea { clicked => { root.open-external-url(m.url); } }
+                                    HorizontalLayout {
+                                        padding-left: 12px;
+                                        padding-right: 12px;
+                                        spacing: 10px;
+                                        Text { text: m.name; color: #ffffff; font-size: 13px; font-weight: 800; vertical-alignment: center; }
+                                        Rectangle {
+                                            height: 20px; width: 92px; border-radius: 5px; background: #2b1a52; y: (parent.height - self.height) / 2;
+                                            Text { text: m.role; color: AveTheme.accent-soft; font-size: 10px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; overflow: elide; }
+                                        }
+                                        Text { text: m.bio; color: AveTheme.text-secondary; font-size: 12px; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+                                    }
+                                }
+                            }
+                        }
+
+                        AveCard {
+                            VerticalLayout {
+                                padding: 16px;
+                                spacing: 8px;
+                                Text { text: "Cross-Platform Compatibility Matrix"; color: AveTheme.text-primary; font-size: 16px; font-weight: 800; }
+                                for row in root.compat-matrix : Rectangle {
+                                    height: 36px;
+                                    border-radius: 6px;
+                                    background: AveTheme.bg-input;
+                                    HorizontalLayout {
+                                        padding-left: 10px;
+                                        padding-right: 10px;
+                                        spacing: 10px;
+                                        Text { text: row.platform + " (" + row.archs + ")"; color: AveTheme.text-primary; font-size: 12px; font-weight: 700; vertical-alignment: center; width: 190px; overflow: elide; }
+                                        Text { text: "Java: " + row.java-support; color: AveTheme.text-secondary; font-size: 12px; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+                                        Text { text: "Bedrock: " + row.bedrock-support; color: AveTheme.text-secondary; font-size: 12px; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            }
+        }
+
+        if root.is-launching : Rectangle {
+            height: 44px;
+            background: #18102c;
+            border-width: 1px;
+            border-color: AveTheme.border-accent;
+
+            VerticalLayout {
+                padding-left: 16px;
+                padding-right: 16px;
+                padding-top: 6px;
+                padding-bottom: 6px;
+                spacing: 6px;
+
+                HorizontalLayout {
+                    alignment: space-between;
+                    Text {
+                        text: root.launch-stage-text;
+                        color: #ffffff;
+                        font-size: 12px;
+                        font-weight: 700;
+                        vertical-alignment: center;
+                    }
+                    Text {
+                        text: Math.round(root.launch-progress * 100) + "%";
+                        color: AveTheme.accent-soft;
+                        font-size: 12px;
+                        font-weight: 800;
+                        vertical-alignment: center;
+                    }
+                }
+
+                Rectangle {
+                    height: 8px;
+                    border-radius: 4px;
+                    background: #0b0914;
+                    clip: true;
+
+                    Rectangle {
+                        x: 0px;
+                        y: 0px;
+                        height: 100%;
+                        width: parent.width * Math.clamp(root.launch-progress, 0.02, 1.0);
+                        border-radius: 4px;
+                        background: @linear-gradient(90deg, #3f3f46 0%, #c084fc 100%);
+                    }
+                }
+            }
+        }
+
+        if !root.is-mobile && (root.active-page != "home" || root.is-launching) : Rectangle {
+            height: 58px;
+            background: AveTheme.bg-sidebar;
+            border-width: 1px;
+            border-color: AveTheme.border-subtle;
+
+            HorizontalLayout {
+                padding-left: 16px;
+                padding-right: 16px;
+                spacing: 12px;
+                alignment: space-between;
+
+                HorizontalLayout {
+                    spacing: 10px;
+                    AveSecondaryButton { text: "Game Directory"; width: 132px; y: (parent.height - self.height) / 2; clicked => { root.open-game-dir(); } }
+                    Text {
+                        text: "Selected: " + root.selected-instance-name + " (" + root.selected-instance-mc + " • " + root.selected-instance-loader + ")";
+                        color: AveTheme.text-secondary;
+                        font-size: 13px;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+                }
+
+                HorizontalLayout {
+                    spacing: 10px;
+                    AvePrimaryButton {
+                        text: root.is-launching ? "Launching..." : (root.selected-edition == "java" ? "Play Java" : "Play Bedrock");
+                        width: 160px;
+                        enabled: !root.is-launching;
+                        y: (parent.height - self.height) / 2;
+                        clicked => {
+                            if root.selected-edition == "java" {
+                                root.play-java(root.selected-instance-id);
+                            } else {
+                                root.play-bedrock();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if root.is-mobile : Rectangle {
+            height: 56px;
+            background: AveTheme.bg-sidebar;
+            border-width: 1px;
+            border-color: AveTheme.border-subtle;
+            HorizontalLayout {
+                padding: 6px;
+                spacing: 4px;
+                NavItem { label: "Home"; icon-text: "🏠"; compact: true; active: active-page == "home"; clicked => { active-page = "home"; } }
+                NavItem { label: "Instances"; icon-text: "📦"; compact: true; active: active-page == "instances"; clicked => { active-page = "instances"; } }
+                NavItem { label: "Mods"; icon-text: "🧩"; compact: true; active: active-page == "mods"; clicked => { active-page = "mods"; } }
+                NavItem { label: "Skins"; icon-text: "👕"; compact: true; active: active-page == "skins"; clicked => { active-page = "skins"; } }
+                NavItem { label: "Settings"; icon-text: "🔧"; compact: true; active: active-page == "settings"; clicked => { active-page = "settings"; } }
+            }
+        }
+    }
+
+    if root.show-notifications : Rectangle {
+        x: parent.width - self.width - 14px;
+        y: 50px;
+        width: 370px;
+        border-radius: 12px;
+        background: #140f26f8;
+        border-width: 1px;
+        border-color: AveTheme.border-accent;
+        clip: true;
+
+        VerticalLayout {
+            padding: 14px;
+            spacing: 10px;
+            HorizontalLayout {
+                spacing: 8px;
+                Text { text: "🔔 Notifications & Updates"; color: AveTheme.text-primary; font-size: 14px; font-weight: 800; horizontal-stretch: 1; vertical-alignment: center; }
+                AveSecondaryButton { text: "↻"; width: 34px; height: 28px; clicked => { root.refresh-updates(); } }
+                AveSecondaryButton { text: "✕"; width: 34px; height: 28px; clicked => { root.show-notifications = false; } }
+            }
+            Rectangle {
+                height: 36px;
+                border-radius: 8px;
+                background: #231647;
+                border-width: 1px;
+                border-color: AveTheme.border-subtle;
+                HorizontalLayout {
+                    padding-left: 10px;
+                    padding-right: 10px;
+                    spacing: 8px;
+                    Text { text: root.latest-version-text; color: AveTheme.accent-soft; font-size: 12px; font-weight: 700; horizontal-stretch: 1; vertical-alignment: center; overflow: elide; }
+                    AvePrimaryButton { text: "⬇ Get"; width: 72px; height: 26px; clicked => { root.open-external-url(root.update-download-url); } }
+                }
+            }
+            for n in root.notifications : Rectangle {
+                min-height: 48px;
+                border-radius: 8px;
+                background: AveTheme.bg-input;
+                border-width: 1px;
+                border-color: AveTheme.border-subtle;
+                VerticalLayout {
+                    padding: 8px;
+                    spacing: 2px;
+                    Text { text: n.title + " • " + n.created-at; color: AveTheme.text-primary; font-size: 12px; font-weight: 700; overflow: elide; }
+                    Text { text: n.message; color: AveTheme.text-secondary; font-size: 11px; wrap: word-wrap; }
+                }
+            }
+        }
+    }
+
+    if root.startup-loading : Rectangle {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 100%;
+        background: @linear-gradient(160deg, #050507 0%, #0b0b10 55%, #050507 100%);
+        TouchArea {}
+
+        Rectangle {
+            width: min(420px, parent.width - 48px);
+            height: 290px;
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            border-radius: 22px;
+            background: @linear-gradient(180deg, #18181fcc 0%, #0a0a0eee 100%);
+            border-width: 1px;
+            border-color: #ffffff33;
+            drop-shadow-blur: 36px;
+            drop-shadow-color: #ffffff18;
+
+            VerticalLayout {
+                padding: 28px;
+                spacing: 14px;
+                alignment: center;
+
+                Rectangle {
+                    width: 96px;
+                    height: 96px;
+                    border-radius: 24px;
+                    background: @linear-gradient(135deg, #ffffff1f 0%, #ffffff08 100%);
+                    border-width: 1px;
+                    border-color: #ffffff44;
+                    Image {
+                        source: @image-url("../assets/ave_logo.png");
+                        width: 74px;
+                        height: 74px;
+                        x: (parent.width - self.width) / 2;
+                        y: (parent.height - self.height) / 2;
+                        image-fit: contain;
+                    }
+                }
+
+                Text {
+                    text: "AVE LAUNCHER";
+                    color: #ffffff;
+                    font-size: 20px;
+                    font-weight: 900;
+                    letter-spacing: 2px;
+                    horizontal-alignment: center;
+                }
+
+                Text {
+                    text: root.startup-status;
+                    color: #a1a1aa;
+                    font-size: 12px;
+                    horizontal-alignment: center;
+                    overflow: elide;
+                }
+
+                Rectangle {
+                    height: 8px;
+                    border-radius: 4px;
+                    background: #ffffff16;
+                    border-width: 1px;
+                    border-color: #ffffff22;
+                    clip: true;
+
+                    Rectangle {
+                        x: 0px;
+                        y: 0px;
+                        height: 100%;
+                        width: parent.width * clamp(root.startup-progress, 0.05, 1.0);
+                        border-radius: 4px;
+                        background: @linear-gradient(90deg, #d4d4d8 0%, #ffffff 100%);
+                        animate width { duration: 240ms; easing: ease-out; }
+                    }
+                }
+            }
+        }
+    }
+}
