@@ -103,27 +103,27 @@ export component AvePrimaryButton inherits Rectangle {
     height: 40px;
     min-width: 100px;
     preferred-width: max(120px, label-txt.preferred-width + 32px);
-    border-radius: 12px;
+    border-radius: 18px;
     background: !enabled
-        ? #16161b99
+        ? #ffffff10
         : (touch.pressed
-            ? @linear-gradient(155deg, #d4d4d8cc 0%, #9ca3afbb 100%)
+            ? @linear-gradient(155deg, #d4d4d8cc 0%, #9ca3afaa 100%)
             : (touch.has-hover
-                ? @linear-gradient(155deg, #fffffffa 0%, #e4e4e7e8 100%)
-                : @linear-gradient(155deg, #f4f4f5e8 0%, #d4d4d8cc 100%)));
+                ? @linear-gradient(155deg, #fffffff5 0%, #e4e4e7dc 100%)
+                : @linear-gradient(155deg, #ffffffe6 0%, #d4d4d8b8 100%)));
     border-width: 1px;
-    border-color: enabled ? #ffffffcc : #3f3f4655;
-    drop-shadow-blur: enabled ? 18px : 0px;
-    drop-shadow-color: enabled ? #ffffff2a : transparent;
+    border-color: enabled ? #ffffffdd : #ffffff22;
+    drop-shadow-blur: enabled ? 22px : 0px;
+    drop-shadow-color: enabled ? #ffffff30 : transparent;
     clip: true;
 
     if enabled : Rectangle {
         x: 1px;
         y: 1px;
         width: parent.width - 2px;
-        height: parent.height * 0.45;
-        border-radius: 11px;
-        background: @linear-gradient(180deg, #ffffff66 0%, #ffffff00 100%);
+        height: parent.height * 0.48;
+        border-radius: 17px;
+        background: @linear-gradient(180deg, #ffffff88 0%, #ffffff00 100%);
     }
 
     touch := TouchArea {
@@ -151,15 +151,15 @@ export component AveSecondaryButton inherits Rectangle {
     height: 36px;
     min-width: 64px;
     preferred-width: max(96px, label-txt.preferred-width + 28px);
-    border-radius: 12px;
+    border-radius: 14px;
     background: touch.pressed
-        ? @linear-gradient(180deg, #1f1f27ee 0%, #121218ee 100%)
+        ? @linear-gradient(180deg, #ffffff28 0%, #ffffff10 100%)
         : (touch.has-hover
-            ? @linear-gradient(180deg, #2d2d37dd 0%, #191920cc 100%)
-            : @linear-gradient(180deg, #1b1b22bb 0%, #0f0f14aa 100%));
+            ? @linear-gradient(180deg, #ffffff24 0%, #ffffff0e 100%)
+            : @linear-gradient(180deg, #ffffff18 0%, #ffffff08 100%));
     border-width: 1px;
-    border-color: touch.has-hover ? #ffffff66 : #ffffff26;
-    drop-shadow-blur: 10px;
+    border-color: touch.has-hover ? #ffffff88 : #ffffff3d;
+    drop-shadow-blur: 14px;
     drop-shadow-color: #00000044;
     clip: true;
 
@@ -167,9 +167,9 @@ export component AveSecondaryButton inherits Rectangle {
         x: 1px;
         y: 1px;
         width: parent.width - 2px;
-        height: parent.height * 0.42;
-        border-radius: 11px;
-        background: @linear-gradient(180deg, #ffffff18 0%, #ffffff00 100%);
+        height: parent.height * 0.45;
+        border-radius: 13px;
+        background: @linear-gradient(180deg, #ffffff28 0%, #ffffff00 100%);
     }
 
     touch := TouchArea {
@@ -191,13 +191,21 @@ export component AveSecondaryButton inherits Rectangle {
 
 export component AveCard inherits Rectangle {
     in property <string> title: "";
-    background: @linear-gradient(180deg, #14141acc 0%, #09090ddd 100%);
-    border-radius: 14px;
+    background: @linear-gradient(165deg, #ffffff14 0%, #ffffff07 100%);
+    border-radius: 18px;
     border-width: 1px;
-    border-color: #ffffff20;
-    drop-shadow-blur: 16px;
-    drop-shadow-color: #00000055;
+    border-color: #ffffff30;
+    drop-shadow-blur: 24px;
+    drop-shadow-color: #00000066;
     clip: true;
+
+    Rectangle {
+        x: 14px;
+        y: 0px;
+        width: parent.width - 28px;
+        height: 1px;
+        background: @linear-gradient(90deg, #ffffff00 0%, #ffffff55 50%, #ffffff00 100%);
+    }
 }
 
 export component AveFilterChip inherits Rectangle {
@@ -208,12 +216,12 @@ export component AveFilterChip inherits Rectangle {
     height: 30px;
     min-width: 52px;
     preferred-width: max(68px, label-txt.preferred-width + 22px);
-    border-radius: 8px;
+    border-radius: 14px;
     background: active
-        ? @linear-gradient(135deg, #3f3f46ee 0%, #27272fee 100%)
-        : (touch.has-hover ? #22222acc : #121217aa);
+        ? @linear-gradient(135deg, #ffffff30 0%, #ffffff16 100%)
+        : (touch.has-hover ? #ffffff1a : #ffffff0c);
     border-width: 1px;
-    border-color: active ? #ffffffaa : #d4d4d838;
+    border-color: active ? #ffffff88 : #ffffff2c;
     clip: true;
 
     touch := TouchArea {
