@@ -27,7 +27,7 @@ impl Default for DiscordPresenceConfig {
         Self {
             enabled: true,
             app_id: env_app_id.trim().to_string(),
-            large_image: "https://avemc.info/ave_logo.png?v=115".to_string(),
+            large_image: "https://avemc.info/ave_logo.png?v=119".to_string(),
             website_url: "https://avemc.info/".to_string(),
         }
     }
